@@ -1,6 +1,6 @@
 # Login, dados na nuvem (Supabase) e deploy (Vercel)
 
-Status: rascunho
+Status: em andamento
 
 ## Problema
 Os dados do planejamento vivem só no navegador: trocar de aparelho, limpar o navegador ou usar o celular e o computador ao mesmo tempo perde ou separa o ano. O app também não está publicado em lugar nenhum.
@@ -72,18 +72,18 @@ create table public.plans (
 - Validação completa do conteúdo continua no cliente (zod); o banco garante dono, formato objeto e tamanho máximo.
 
 ## Critérios de aceite
-- [ ] Sem sessão, abrir `/onboarding/fogao` leva a `/entrar?next=/onboarding/fogao`; depois do login, volta para o Fogão.
+- [x] Sem sessão, abrir `/onboarding/fogao` leva a `/entrar?next=/onboarding/fogao`; depois do login, volta para o Fogão.
 - [ ] Criar conta com e-mail novo e senha válida: entra direto no app. Senha com menos de 8 caracteres ou sem número: erro claro, nada é criado.
-- [ ] Entrar com senha errada: "E-mail ou senha incorretos", sem dizer qual dos dois.
+- [x] Entrar com senha errada: "E-mail ou senha incorretos", sem dizer qual dos dois.
 - [ ] "Esqueci minha senha" mostra a mesma mensagem para e-mail cadastrado e não cadastrado; o link recebido (no seu e-mail) leva a `/nova-senha` e a senha nova funciona.
 - [ ] `next` externo (ex.: `//evil.com`) é ignorado e leva a `/`.
-- [ ] Usuário A não lê nem altera a linha do usuário B (testado no banco com dois JWTs diferentes).
-- [ ] Requisição anônima à tabela retorna vazio/erro de permissão.
+- [x] Usuário A não lê nem altera a linha do usuário B (testado no banco com dois JWTs diferentes).
+- [x] Requisição anônima à tabela retorna vazio/erro de permissão.
 - [ ] Primeiro login com dados no navegador: os dados aparecem na conta e numa segunda máquina/aba anônima.
 - [ ] Alterar algo mostra "Salvando…" e depois "Salvo"; recarregar a página mantém a alteração.
 - [ ] Duas abas: salvar na aba 1 e depois alterar na aba 2 mostra o aviso de conflito, sem sobrescrever.
 - [ ] "Sair" encerra a sessão e leva a `/entrar`.
-- [ ] Advisors de segurança do Supabase sem alertas para o schema `public`.
+- [x] Advisors de segurança do Supabase sem alertas para o schema `public`.
 - [ ] Deploy na Vercel funcionando no `*.vercel.app` com login de ponta a ponta.
 - [ ] `npm run lint` e `npm run build` passam.
 
@@ -103,12 +103,12 @@ Não há ferramenta para mexer nessas opções daqui; eu passo os valores exatos
 4. **Recomendado com cadastro aberto:** CAPTCHA (Cloudflare Turnstile) no Auth, contra criação de contas por robôs. Se ligar, o app precisa do widget (fica como tarefa extra).
 
 ## Tarefas
-- [ ] 1. Migration: tabela, RLS, políticas, privilégios, trigger; advisors.
-- [ ] 2. Clientes Supabase (browser e servidor), `proxy.ts`, `/auth/confirm`, variáveis de ambiente.
-- [ ] 3. Telas `/entrar`, `/criar-conta`, `/esqueci-senha`, `/nova-senha`; logout e e-mail no cabeçalho.
-- [ ] 4. Repositório assíncrono no Supabase, store com salvamento agrupado, indicador e conflito.
-- [ ] 5. Migração do localStorage no primeiro login; importar JSON grava na nuvem.
-- [ ] 6. Cabeçalhos de segurança; testes de RLS com dois usuários.
+- [x] 1. Migration: tabela, RLS, políticas, privilégios, trigger; advisors.
+- [x] 2. Clientes Supabase (browser e servidor), `proxy.ts`, `/auth/confirm`, variáveis de ambiente.
+- [x] 3. Telas `/entrar`, `/criar-conta`, `/esqueci-senha`, `/nova-senha`; logout e e-mail no cabeçalho.
+- [x] 4. Repositório assíncrono no Supabase, store com salvamento agrupado, indicador e conflito.
+- [x] 5. Migração do localStorage no primeiro login; importar JSON grava na nuvem.
+- [x] 6. Cabeçalhos de segurança; testes de RLS com dois usuários.
 - [ ] 7. Projeto na Vercel ligado ao GitHub, variáveis, deploy e teste de ponta a ponta.
 
 ## Perguntas abertas

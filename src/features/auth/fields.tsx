@@ -151,7 +151,9 @@ export function authErrorMessage(error: {
   if (code === "email_address_invalid" || code === "validation_failed") {
     return "Confira o e-mail digitado.";
   }
-  if (code === "signup_disabled") return "Cadastros estão fechados no momento.";
+  if (code === "signup_disabled" || code === "email_provider_disabled") {
+    return "Cadastros por e-mail estão fechados no momento.";
+  }
   if (
     code === "over_request_rate_limit" ||
     code.endsWith("rate_limit") ||
