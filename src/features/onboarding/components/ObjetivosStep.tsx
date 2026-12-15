@@ -25,6 +25,7 @@ import {
 import { AREA_META, PLAN_YEAR } from "../catalog";
 import {
   CONFIDENCE_OK,
+  confidenceQuestion,
   describeMetric,
   describeProgress,
   formatDeadline,
@@ -347,6 +348,7 @@ function ObjectiveEditor({
                 <ConfidenceScale
                   compact
                   name={`${id}-${kr.id}-confidence`}
+                  question={confidenceQuestion(kr)}
                   value={kr.confidence}
                   onChange={(value) =>
                     rateAreaKeyResult(objective.id, kr.id, value)
@@ -354,7 +356,8 @@ function ObjectiveEditor({
                 />
                 {kr.confidence !== null && kr.confidence < CONFIDENCE_OK && (
                   <p className="text-label text-cobalt-text">
-                    Considere reduzir este KR até ele caber num mês ruim.
+                    Considere reduzir o Piso até ele caber num ano com meses
+                    ruins.
                   </p>
                 )}
               </div>

@@ -6,6 +6,7 @@ import { AREA_META, type AreaId } from "../catalog";
 import {
   big3Later,
   CONFIDENCE_OK,
+  confidenceQuestion,
   describeMetric,
   focusAreas,
   formatDeadline,
@@ -48,10 +49,10 @@ export function RealidadeStep() {
       title={<>E se o mês for ruim?</>}
       lede={
         <p>
-          Para cada KR, seja honesto: num mês ruim, cansado, sem tempo e com
-          imprevistos, quão confiante você está de que consegue? De{" "}
-          {CONFIDENCE_OK} a 10, segue. Até {CONFIDENCE_OK - 1}, a meta precisa
-          caber na vida real: reduza o KR e dê a nota de novo.
+          Para cada KR, a pergunta é sobre o Piso, o seu ano difícil: mesmo com
+          meses ruins, cansado, sem tempo e com imprevistos, você chega pelo
+          menos lá? De {CONFIDENCE_OK} a 10, segue. Até {CONFIDENCE_OK - 1}, o
+          Piso precisa caber na vida real: reduza o Piso e dê a nota de novo.
         </p>
       }
       missing={realityMissing(state)}
@@ -168,6 +169,7 @@ function RealityCard({
 
       <ConfidenceScale
         name={`${id}-confidence`}
+        question={confidenceQuestion(kr)}
         value={kr.confidence}
         onChange={(value) => rate(area, kr.id, value)}
       />
@@ -214,7 +216,7 @@ function LowConfidencePanel({ area, kr }: { area: AreaId; kr: KeyResult }) {
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-cobalt-soft/60 p-4 sm:p-5">
       <p className="text-label font-medium">
-        Reduza a meta até ela caber num mês ruim.
+        Reduza o Piso até ele caber num ano com meses ruins.
       </p>
       <div
         role="tablist"
@@ -223,7 +225,7 @@ function LowConfidencePanel({ area, kr }: { area: AreaId; kr: KeyResult }) {
       >
         {(
           [
-            ["adjust", "Ajustar a meta"],
+            ["adjust", "Ajustar o piso"],
             ["keep", "Manter assim mesmo"],
           ] as const
         ).map(([value, label]) => (
@@ -265,7 +267,7 @@ function LowConfidencePanel({ area, kr }: { area: AreaId; kr: KeyResult }) {
               </button>
               <span className="text-label text-ink-muted">
                 {!changed
-                  ? "Mude o target, o prazo ou o texto para salvar."
+                  ? "Mude o piso, o prazo ou o texto para salvar."
                   : draftIssues.length
                     ? `Falta: ${draftIssues.join(", ")}.`
                     : "Ao salvar, a nota zera e a pergunta volta."}

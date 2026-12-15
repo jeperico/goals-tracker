@@ -303,7 +303,7 @@ function KrLine({ kr }: { kr: KeyResult }) {
         )}
       </div>
       <span
-        title="Confiança num mês ruim"
+        title="Confiança no Piso"
         className={`shrink-0 rounded-full px-2.5 py-1 text-label font-medium tabular-nums ${
           confident ? "bg-cobalt text-on-cobalt" : "bg-deep text-on-night"
         }`}

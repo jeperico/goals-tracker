@@ -18,7 +18,11 @@ import { DoneMark } from "./marks";
 import { NumberField } from "./NumberField";
 
 const KINDS: { id: KrKind; label: string; hint: string }[] = [
-  { id: "numeric", label: "Numérico", hint: "Piso, Target, Stretch, Moonshot" },
+  {
+    id: "numeric",
+    label: "Numérico",
+    hint: "Piso a Moonshot: do ano difícil ao excepcional",
+  },
   { id: "milestone", label: "Marco", hint: "Feito ou não feito" },
 ];
 
@@ -205,6 +209,12 @@ export function KrEditor({
                       }`}
                     >
                       {level.label}
+                      {level.rated && (
+                        <span className="font-normal text-ink-muted">
+                          {" "}
+                          · vale a nota
+                        </span>
+                      )}
                       {!level.required && (
                         <span className="font-normal text-ink-muted">
                           {" "}

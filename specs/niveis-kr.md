@@ -40,8 +40,9 @@ Todo KR numérico tem a mesma escala de quatro níveis com significado fixo, e o
 - **SMART · Mensurável** fica marcado quando Piso e Target estão preenchidos e são diferentes.
 
 ### Confiança (Teste de realidade)
-- A nota de 0 a 10 mede a confiança no **Target**.
-- Mudar Target (ou título, tipo, unidade, prazo) zera a nota, como hoje. Mudar Piso, Stretch ou Moonshot não zera.
+- **Substituído por [confianca-no-piso.md](confianca-no-piso.md) (15/12/2026):** a nota passou a medir o **Piso** (o ano difícil), e é mudar o Piso que zera a nota; mudar Target, Stretch ou Moonshot não zera.
+- ~~A nota de 0 a 10 mede a confiança no **Target**.~~
+- ~~Mudar Target (ou título, tipo, unidade, prazo) zera a nota, como hoje. Mudar Piso, Stretch ou Moonshot não zera.~~
 
 ### Exibição
 - Texto da métrica: "Aumentar · Piso 1.000 · Target 3.000 · Stretch 5.000 · Moonshot 10.000 R$". Níveis vazios não aparecem.

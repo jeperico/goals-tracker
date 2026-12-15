@@ -100,32 +100,39 @@ export const LEVELS = [
   {
     key: "floor",
     label: "Piso",
-    meaning: "Mínimo aceitável. Abaixo disso, o KR não foi atingido.",
+    meaning:
+      "Ano difícil: o que você entrega mesmo com meses ruins e imprevistos.",
     required: true,
+    rated: true,
   },
   {
     key: "target",
     label: "Target",
-    meaning: "O compromisso. É o resultado esperado.",
+    meaning: "Ano normal, com altos e baixos. É o resultado esperado.",
     required: true,
+    rated: false,
   },
   {
     key: "stretch",
     label: "Stretch",
-    meaning: "Superação. Exige execução acima do planejado.",
+    meaning: "Ano bom: tudo encaixa e você executa acima do plano.",
     required: false,
+    rated: false,
   },
   {
     key: "moonshot",
     label: "Moonshot",
-    meaning: "Extraordinário. Muito ambicioso, mas não impossível.",
+    meaning: "Ano excepcional. Muito ambicioso, mas não impossível.",
     required: false,
+    rated: false,
   },
 ] as const satisfies readonly {
   key: keyof KeyResult;
   label: string;
   meaning: string;
   required: boolean;
+  /** É o nível que a nota de confiança avalia. */
+  rated: boolean;
 }[];
 
 export type LevelKey = (typeof LEVELS)[number]["key"];
@@ -342,6 +349,16 @@ export function looksLikeTask(title: string): boolean {
 
 // ——— Teste de realidade ———
 
+/** A pergunta de confiança: sobre o Piso (numérico) ou sobre concluir o marco. */
+export function confidenceQuestion(kr: KeyResult): string {
+  if (kr.kind === "milestone") {
+    return "Mesmo com meses ruins, quão confiante você está de concluir este marco?";
+  }
+  const unit = kr.unit.trim() ? ` ${kr.unit.trim()}` : "";
+  const value = kr.floor === null ? "" : ` (${formatNumber(kr.floor)}${unit})`;
+  return `Mesmo com meses ruins, quão confiante você está de chegar pelo menos ao Piso${value}?`;
+}
+
 export type RealityStatus = "pending" | "ok" | "low" | "kept";
 
 export function realityStatus(kr: KeyResult): RealityStatus {
@@ -372,16 +389,16 @@ export function realityMissing(state: OnboardingState): string[] {
 }
 
 /**
- * Campos que mudam a meta: editá-los zera a confiança dada antes. A nota
- * mede o Target a partir da partida; piso, stretch e moonshot são faixas
- * e o atual é controle, então não entram.
+ * Campos que mudam a meta avaliada: editá-los zera a confiança dada antes.
+ * A nota mede o Piso (o ano difícil) a partir da partida; Target, Stretch e
+ * Moonshot são os cenários melhores e o atual é controle, então não entram.
  */
 const GOAL_FIELDS = [
   "title",
   "kind",
   "unit",
   "start",
-  "target",
+  "floor",
   "deadline",
 ] as const satisfies readonly (keyof KeyResult)[];
 

@@ -3,17 +3,17 @@
 import { playConfidence } from "@/features/sound/sound";
 import { CONFIDENCE_OK } from "../okr";
 
-export const CONFIDENCE_QUESTION =
-  "De 0 a 10, quão confiante eu estou de que consigo isso mesmo num mês ruim?";
-
 /** Régua 0–10 de confiança; 0–6 em azul profundo (ajustar), 7–10 em cobalt (segue). */
 export function ConfidenceScale({
   name,
+  question,
   value,
   onChange,
   compact = false,
 }: {
   name: string;
+  /** A pergunta, já com o nível avaliado (ver `confidenceQuestion`). */
+  question: string;
   value: number | null;
   onChange: (value: number) => void;
   compact?: boolean;
@@ -23,7 +23,7 @@ export function ConfidenceScale({
       <legend
         className={`mb-2 ${compact ? "text-label text-ink-muted" : "text-label"}`}
       >
-        {CONFIDENCE_QUESTION}
+        {question}
       </legend>
       <div className="grid grid-cols-11 gap-1">
         {Array.from({ length: 11 }, (_, n) => {
