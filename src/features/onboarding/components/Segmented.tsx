@@ -19,12 +19,25 @@ export function Segmented<T extends string>({
   options: { value: T; title: ReactNode; caption?: ReactNode }[];
   controls?: string;
 }) {
+  const index = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  );
   return (
     <div
       role="tablist"
       aria-label={label}
-      className="flex w-full rounded-full border border-line-strong bg-raised p-1"
+      className="relative flex w-full rounded-full border border-line-strong bg-raised p-1"
     >
+      {/* A pílula ativa desliza até a opção escolhida. */}
+      <span
+        aria-hidden
+        className="absolute inset-y-1 left-1 rounded-full bg-ink transition-transform duration-300 ease-out-expo motion-reduce:transition-none"
+        style={{
+          width: `calc((100% - 0.5rem) / ${options.length})`,
+          transform: `translateX(${index * 100}%)`,
+        }}
+      />
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -35,10 +48,8 @@ export function Segmented<T extends string>({
             aria-selected={active}
             aria-controls={controls}
             onClick={() => onChange(option.value)}
-            className={`flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-full px-3 py-1.5 transition-colors sm:px-4 ${
-              active
-                ? "bg-ink text-surface"
-                : "text-ink-muted hover:bg-high hover:text-ink"
+            className={`relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-full px-3 py-1.5 transition-colors duration-200 sm:px-4 ${
+              active ? "text-surface" : "text-ink-muted hover:text-ink"
             }`}
           >
             <span className="font-display text-body leading-tight font-semibold tabular">

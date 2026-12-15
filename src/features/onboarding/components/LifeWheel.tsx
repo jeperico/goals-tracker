@@ -1,6 +1,7 @@
 "use client";
 
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
+import { playTick } from "@/features/sound/sound";
 import { AREA_META, AREAS, type AreaId, SCORE_MAX } from "../catalog";
 
 export type Layer = "current" | "desired";
@@ -68,6 +69,18 @@ export function LifeWheel({
   const dragArea = useRef<AreaId | null>(null);
   const [focused, setFocused] = useState<AreaId | null>(null);
   const highlighted = focused ?? active;
+  /** Fatia que acabou de mudar (pulso curto de contorno). */
+  const [pulse, setPulse] = useState<{ area: AreaId; key: number } | null>(
+    null,
+  );
+
+  /** Aplica a nota só quando ela muda: um tique por nota, sem repetir no arraste. */
+  function commit(area: AreaId, value: number) {
+    if (!onChange || scores[area][layer] === value) return;
+    playTick(value);
+    setPulse({ area, key: Date.now() });
+    onChange(area, layer, value);
+  }
 
   function pointToScore(event: PointerEvent<SVGSVGElement>) {
     const svg = svgRef.current;
@@ -91,14 +104,14 @@ export function LifeWheel({
     event.currentTarget.setPointerCapture(event.pointerId);
     dragArea.current = hit.area;
     onActiveChange?.(hit.area);
-    onChange(hit.area, layer, hit.score);
+    commit(hit.area, hit.score);
   }
 
   function handlePointerMove(event: PointerEvent<SVGSVGElement>) {
     const hit = pointToScore(event);
     if (!hit) return;
     if (dragArea.current && onChange) {
-      onChange(dragArea.current, layer, hit.score);
+      commit(dragArea.current, hit.score);
       return;
     }
     if (!readOnly) onActiveChange?.(hit.radius <= R + 8 ? hit.area : null);
@@ -121,7 +134,7 @@ export function LifeWheel({
     else if (/^[0-9]$/.test(event.key)) next = Number(event.key);
     if (next === null) return;
     event.preventDefault();
-    onChange(area, layer, Math.max(0, Math.min(SCORE_MAX, next)));
+    commit(area, Math.max(0, Math.min(SCORE_MAX, next)));
   }
 
   const editingDesired = layer === "desired" && !readOnly;
@@ -203,6 +216,31 @@ export function LifeWheel({
           </g>
         );
       })}
+
+      {/* pulso de contorno na fatia que acabou de mudar */}
+      {pulse &&
+        (() => {
+          const i = AREAS.indexOf(pulse.area);
+          const value = scores[pulse.area][layer] ?? 0;
+          return (
+            <path
+              key={pulse.key}
+              d={sectorPath(
+                0,
+                Math.max(value * RING, 1.5),
+                i * SLICE,
+                (i + 1) * SLICE,
+              )}
+              fill="none"
+              stroke="var(--cobalt-text)"
+              strokeWidth={2.5}
+              strokeLinejoin="round"
+              className="wheel-pulse"
+              pointerEvents="none"
+              onAnimationEnd={() => setPulse(null)}
+            />
+          );
+        })()}
 
       {/* anéis (linhas de quadra) */}
       {Array.from({ length: SCORE_MAX }, (_, k) => (k + 1) * RING).map((r) => (

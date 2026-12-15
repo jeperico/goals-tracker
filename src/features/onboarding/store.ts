@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { playError } from "@/features/sound/sound";
 import {
   localPlan,
   NotSignedInError,
@@ -119,12 +120,15 @@ async function saveNow(): Promise<boolean> {
     return true;
   }
   if (result.reason === "conflict") {
+    playError();
     setSync("conflict");
   } else if (result.reason === "auth") {
     window.location.assign(
       `/entrar?next=${encodeURIComponent(window.location.pathname)}`,
     );
   } else {
+    // Só avisa na primeira falha, não a cada nova tentativa.
+    if (snapshot.status === "ready" && snapshot.sync !== "error") playError();
     setSync("error");
   }
   return false;

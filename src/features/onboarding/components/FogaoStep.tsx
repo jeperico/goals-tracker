@@ -2,6 +2,7 @@
 
 import { ArrowDownRight, ArrowUpRight, Equal, Info } from "lucide-react";
 import { useState } from "react";
+import { playFlame } from "@/features/sound/sound";
 import {
   BURNER_META,
   BURNERS,
@@ -78,6 +79,7 @@ export function FogaoStep() {
         <Stove
           which={which}
           onPick={(burner, flame) => {
+            playFlame(FLAME_META[flame].level);
             setFlame(burner, which, flame);
             const pastWillBeDone =
               which === "past" &&

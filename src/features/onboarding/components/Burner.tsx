@@ -70,8 +70,10 @@ export function Burner({
         style={{
           transform: `scale(${lit ? 1 : 0.5})`,
           opacity: lit ? 1 : 0,
-          transition:
-            "transform 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 260ms ease",
+          // Acender passa um pouco do tamanho e assenta; apagar encolhe rápido.
+          transition: lit
+            ? "transform 360ms var(--ease-spring), opacity 200ms ease-out"
+            : "transform 180ms ease-in, opacity 160ms ease-in",
         }}
       >
         {Array.from({ length: TONGUES }, (_, i) => {
@@ -82,9 +84,21 @@ export function Burner({
                 className="animate-flicker"
                 style={{ animationDelay: `${(i % 6) * -0.33}s` }}
               >
-                <path d={tongue(h, 4.6)} fill="var(--flame-edge)" />
-                <path d={tongue(h * 0.74, 3.2)} fill="var(--flame-mid)" />
-                <path d={tongue(h * 0.4, 1.8)} fill="var(--flame-core)" />
+                <path
+                  d={tongue(h, 4.6)}
+                  fill="var(--flame-edge)"
+                  className="flame-tongue"
+                />
+                <path
+                  d={tongue(h * 0.74, 3.2)}
+                  fill="var(--flame-mid)"
+                  className="flame-tongue"
+                />
+                <path
+                  d={tongue(h * 0.4, 1.8)}
+                  fill="var(--flame-core)"
+                  className="flame-tongue"
+                />
               </g>
             </g>
           );

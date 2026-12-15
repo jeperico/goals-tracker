@@ -1,11 +1,11 @@
 "use client";
 
 import { LogOut } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase/client";
 
-/** E-mail da conta e "Sair", no canto do cabeçalho. */
-export function AccountMenu() {
+/** E-mail da conta, ações extras (ex.: som) e "Sair", no canto do cabeçalho. */
+export function AccountMenu({ children }: { children?: ReactNode }) {
   const [email, setEmail] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
 
@@ -31,6 +31,7 @@ export function AccountMenu() {
           {email}
         </span>
       )}
+      {children}
       <button
         type="button"
         onClick={signOut}

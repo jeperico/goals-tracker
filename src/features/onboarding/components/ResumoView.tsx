@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   areaObjectivesOf,
   averageConfidence,
@@ -33,21 +33,31 @@ import { exportOnboarding } from "./DataTools";
 import { LifeWheel } from "./LifeWheel";
 import { Big3Star } from "./marks";
 
+/** O Resumo entra em sequência só na primeira visita desta sessão. */
+let resumoRevealed = false;
+
 export function ResumoView() {
   const state = useOnboardingState();
   const router = useRouter();
   const target = resumeHref(state);
   const done = target === "/onboarding/resumo";
+  const [reveal] = useState(() => !resumoRevealed);
 
   useEffect(() => {
     if (!done) router.replace(target);
   }, [done, target, router]);
 
+  useEffect(() => {
+    if (done) resumoRevealed = true;
+  }, [done]);
+
   if (!done || !state.priorities.order) return null;
   const order = state.priorities.order;
 
   return (
-    <main className="flex flex-col gap-12 pt-10 sm:pt-14">
+    <main
+      className={`flex flex-col gap-12 pt-10 sm:pt-14 ${reveal ? "stagger-in" : ""}`}
+    >
       <section className="flex max-w-2xl flex-col gap-3">
         <h1 className="font-display text-display leading-[1.06] font-bold tracking-[-0.02em] text-balance">
           Seu {PLAN_YEAR} em três focos.

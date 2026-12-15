@@ -118,6 +118,11 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Curvas de movimento usadas fora do Tailwind. */
+:root {
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 html {
   background: var(--surface);
   overflow-x: clip;
@@ -191,8 +196,182 @@ select {
   transform-origin: 50% 100%;
 }
 
+/*
+ * Movimento com propósito: cada animação mostra de onde algo veio, para onde
+ * foi ou que algo mudou. Entradas 200–400ms em ease-out; saídas mais curtas.
+ */
+
+/* Chama: muda de intensidade passando um pouco do tamanho e assentando. */
+.flame-tongue {
+  transition: d 360ms var(--ease-spring);
+}
+
+/* Roda: contorno curto na fatia que acabou de mudar. */
+.wheel-pulse {
+  animation: wheel-pulse 520ms ease-out both;
+}
+@keyframes wheel-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Botão de avançar: quando a etapa fica completa, a seta dá um passo, uma vez. */
+.advance-ready .advance-arrow {
+  animation: advance-nudge 640ms var(--ease-out-expo) 120ms 1;
+}
+@keyframes advance-nudge {
+  0%,
+  100% {
+    translate: 0;
+  }
+  40% {
+    translate: 5px;
+  }
+}
+
+/* Prioridades: a área movida fica marcada e o destaque some sozinho. */
+.moved-flash {
+  animation: moved-flash 1200ms ease-out both;
+}
+@keyframes moved-flash {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Salvo: o check se desenha. */
+.check-draw path,
+.check-draw polyline {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: check-draw 320ms var(--ease-out-expo) both;
+}
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+/* Avisos entram descendo e aparecendo. */
+.banner-in {
+  animation: banner-in 220ms var(--ease-out-expo) both;
+}
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+/* Resumo: os blocos entram em sequência curta na primeira visita. */
+.stagger-in > * {
+  animation: rise-in 420ms var(--ease-out-expo) both;
+}
+.stagger-in > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.stagger-in > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.stagger-in > :nth-child(4) {
+  animation-delay: 180ms;
+}
+.stagger-in > :nth-child(n + 5) {
+  animation-delay: 240ms;
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* ——— Troca de etapa (View Transitions) ——— */
+
+/* Cliques durante a transição chegam à página. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Cabeçalho e linha da quadra ficam parados: são a âncora. */
+::view-transition-group(site-header),
+::view-transition-group(court-steps) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header),
+::view-transition-old(court-steps) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(court-steps) {
+  animation: none;
+}
+
+/*
+ * Avançar: sai para a esquerda, entra pela direita. Voltar: o contrário.
+ * Com movimento reduzido, a troca é instantânea (padrão do navegador).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(.nav-forward) {
+    --slide-offset: -48px;
+    animation:
+      150ms ease-in both vt-fade reverse,
+      300ms ease-in both vt-slide reverse;
+  }
+  ::view-transition-new(.nav-forward) {
+    --slide-offset: 48px;
+    animation:
+      220ms ease-out 120ms both vt-fade,
+      400ms var(--ease-out-expo) both vt-slide;
+  }
+  ::view-transition-old(.nav-back) {
+    --slide-offset: 48px;
+    animation:
+      150ms ease-in both vt-fade reverse,
+      300ms ease-in both vt-slide reverse;
+  }
+  ::view-transition-new(.nav-back) {
+    --slide-offset: -48px;
+    animation:
+      220ms ease-out 120ms both vt-fade,
+      400ms var(--ease-out-expo) both vt-slide;
+  }
+}
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-slide {
+  from {
+    translate: var(--slide-offset);
+  }
+}
+
+/* Movimento reduzido: nada desliza, pulsa ou fica em laço. */
 @media (prefers-reduced-motion: reduce) {
-  .animate-flicker {
+  .animate-flicker,
+  .wheel-pulse,
+  .advance-ready .advance-arrow,
+  .check-draw path,
+  .check-draw polyline,
+  .banner-in,
+  .stagger-in > * {
     animation: none;
+  }
+  .moved-flash {
+    animation: moved-flash 1200ms linear both;
+  }
+  .flame-tongue {
+    transition: none;
   }
 }

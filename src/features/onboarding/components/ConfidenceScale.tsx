@@ -1,5 +1,6 @@
 "use client";
 
+import { playConfidence } from "@/features/sound/sound";
 import { CONFIDENCE_OK } from "../okr";
 
 export const CONFIDENCE_QUESTION =
@@ -47,7 +48,10 @@ export function ConfidenceScale({
                 name={name}
                 value={n}
                 checked={selected}
-                onChange={() => onChange(n)}
+                onChange={() => {
+                  playConfidence(n);
+                  onChange(n);
+                }}
                 className="sr-only"
               />
               {n}

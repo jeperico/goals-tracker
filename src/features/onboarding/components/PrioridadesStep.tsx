@@ -93,6 +93,10 @@ export function PrioridadesStep() {
   const order = stored ?? initialOrder(state);
   const [overId, setOverId] = useState<AreaId | null>(null);
   const [activeId, setActiveId] = useState<AreaId | null>(null);
+  /** Última área movida: fica destacada por ~1,2s para o olho achar onde ela parou. */
+  const [moved, setMoved] = useState<{ area: AreaId; key: number } | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!stored) updateOnboarding(seedPriorities);
@@ -119,6 +123,7 @@ export function PrioridadesStep() {
     const to = from + delta;
     if (to < 0 || to >= order.length) return;
     setOrder(arrayMove(order, from, to));
+    setMoved({ area, key: Date.now() });
   }
 
   function handleDragOver(event: DragOverEvent) {
@@ -130,6 +135,7 @@ export function PrioridadesStep() {
     setActiveId(null);
     setOverId(null);
     if (!over || active.id === over.id) return;
+    setMoved({ area: active.id as AreaId, key: Date.now() });
     setOrder(
       arrayMove(
         order,
@@ -213,6 +219,8 @@ export function PrioridadesStep() {
                   onMove={(delta) => move(area, delta)}
                   isFirst={index === 0}
                   isLast={index === order.length - 1}
+                  movedKey={moved?.area === area ? moved.key : null}
+                  onFlashEnd={() => setMoved(null)}
                 />
               ))}
             </ol>
@@ -253,6 +261,8 @@ function PriorityItem({
   onMove,
   isFirst,
   isLast,
+  movedKey,
+  onFlashEnd,
 }: {
   area: AreaId;
   index: number;
@@ -264,6 +274,8 @@ function PriorityItem({
   onMove: (delta: number) => void;
   isFirst: boolean;
   isLast: boolean;
+  movedKey: number | null;
+  onFlashEnd: () => void;
 }) {
   const {
     attributes,
@@ -296,7 +308,7 @@ function PriorityItem({
       className={`relative ${zoneStarts && index > 0 ? "mt-4" : ""} ${isDragging ? "z-10" : ""}`}
     >
       <div
-        className={`flex rounded-2xl border bg-raised transition-colors ${
+        className={`relative flex rounded-2xl border bg-raised transition-colors ${
           isDragging
             ? "border-cobalt outline-2 outline-offset-2 outline-cobalt"
             : zone === "foco"
@@ -304,6 +316,14 @@ function PriorityItem({
               : "border-line"
         }`}
       >
+        {movedKey !== null && !isDragging && (
+          <span
+            key={movedKey}
+            aria-hidden
+            onAnimationEnd={onFlashEnd}
+            className="moved-flash pointer-events-none absolute -inset-px rounded-2xl border-2 border-cobalt"
+          />
+        )}
         <div className="flex min-w-0 flex-1 flex-col gap-3 p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <button

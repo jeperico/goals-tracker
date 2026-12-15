@@ -3,8 +3,9 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect } from "react";
-import { STEPS, type StepId } from "../catalog";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { playAdvance, playComplete } from "@/features/sound/sound";
+import { STEPS, type StepId, SUMMARY_HREF } from "../catalog";
 import { isStepReachable, resumeHref } from "../progress";
 import { useOnboardingState } from "../store";
 import { BLEED, GUTTER } from "./OnboardingShell";
@@ -51,13 +52,21 @@ export function StepPage({
   const index = STEPS.findIndex((s) => s.id === step);
   const previous = index > 0 ? STEPS[index - 1] : null;
 
+  const canAdvance = missing.length === 0;
+  // A etapa acabou de ficar completa nesta visita: o botão acende e a seta dá um passo.
+  const [justCompleted, setJustCompleted] = useState(false);
+  const couldAdvance = useRef(canAdvance);
+  useEffect(() => {
+    if (canAdvance && !couldAdvance.current) setJustCompleted(true);
+    if (!canAdvance) setJustCompleted(false);
+    couldAdvance.current = canAdvance;
+  }, [canAdvance]);
+
   useEffect(() => {
     if (!reachable) router.replace(resumeHref(state));
   }, [reachable, router, state]);
 
   if (!reachable) return null;
-
-  const canAdvance = missing.length === 0;
 
   return (
     <main className="flex flex-1 flex-col">
@@ -108,6 +117,7 @@ export function StepPage({
           {previous ? (
             <Link
               href={previous.href}
+              transitionTypes={["nav-back"]}
               className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full pr-4 pl-3 font-semibold text-ink-muted transition-colors hover:bg-high hover:text-ink"
             >
               <ArrowLeft aria-hidden className="size-[18px]" strokeWidth={2} />
@@ -136,12 +146,20 @@ export function StepPage({
               title={canAdvance ? undefined : `Falta: ${missing.join(", ")}.`}
               onClick={() => {
                 onNext?.();
-                router.push(nextHref);
+                if (nextHref === SUMMARY_HREF) playComplete();
+                else playAdvance();
+                router.push(nextHref, { transitionTypes: ["nav-forward"] });
               }}
-              className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-cobalt px-7 font-semibold whitespace-nowrap text-on-cobalt transition-colors enabled:hover:bg-cobalt-hover disabled:cursor-not-allowed disabled:bg-high disabled:text-ink-muted"
+              className={`group inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-cobalt px-7 font-semibold whitespace-nowrap text-on-cobalt transition-colors duration-300 enabled:hover:bg-cobalt-hover disabled:cursor-not-allowed disabled:bg-high disabled:text-ink-muted ${
+                justCompleted ? "advance-ready" : ""
+              }`}
             >
               {nextLabel}
-              <ArrowRight aria-hidden className="size-[18px]" strokeWidth={2} />
+              <ArrowRight
+                aria-hidden
+                className="advance-arrow size-[18px] transition-transform duration-200 ease-out-expo group-enabled:group-hover:translate-x-0.5"
+                strokeWidth={2}
+              />
             </button>
           </div>
         </div>

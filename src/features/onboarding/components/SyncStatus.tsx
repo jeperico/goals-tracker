@@ -8,6 +8,7 @@ import {
   RefreshCw,
   X,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 import {
   dismissNotice,
   reloadFromCloud,
@@ -37,8 +38,22 @@ export function SaveStatus() {
     );
   }
   if (sync === "conflict") return null;
+  return <SavedOrSaving saving={sync === "saving" || sync === "pending"} />;
+}
 
-  const saving = sync === "saving" || sync === "pending";
+/** "Salvando…" só aparece se demorar mais de 300ms; o check se desenha ao salvar. */
+function SavedOrSaving({ saving: savingNow }: { saving: boolean }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!savingNow) {
+      setSlow(false);
+      return;
+    }
+    const timer = setTimeout(() => setSlow(true), 300);
+    return () => clearTimeout(timer);
+  }, [savingNow]);
+  const saving = savingNow && slow;
+
   return (
     <span
       aria-live="polite"
@@ -53,7 +68,7 @@ export function SaveStatus() {
       ) : (
         <Check
           aria-hidden
-          className="size-4 text-cobalt-text"
+          className="check-draw size-4 text-cobalt-text"
           strokeWidth={2}
         />
       )}
@@ -71,7 +86,7 @@ export function SyncBanner() {
     return (
       <div
         role="alert"
-        className="mt-6 flex flex-col gap-3 rounded-2xl border border-ink bg-raised p-5 sm:flex-row sm:items-center sm:justify-between"
+        className="banner-in mt-6 flex flex-col gap-3 rounded-2xl border border-ink bg-raised p-5 sm:flex-row sm:items-center sm:justify-between"
       >
         <div className="flex gap-3">
           <RefreshCw
@@ -102,7 +117,7 @@ export function SyncBanner() {
     return (
       <div
         aria-live="polite"
-        className="mt-6 flex items-start justify-between gap-3 rounded-2xl bg-cobalt-soft p-4"
+        className="banner-in mt-6 flex items-start justify-between gap-3 rounded-2xl bg-cobalt-soft p-4"
       >
         <div className="flex gap-3">
           <Info

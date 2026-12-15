@@ -3,8 +3,9 @@
 import { Download, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { type ReactNode, ViewTransition } from "react";
 import { AccountMenu } from "@/features/auth/AccountMenu";
+import { SoundToggle } from "@/features/sound/SoundToggle";
 import { PLAN_YEAR, STEPS, SUMMARY_HREF } from "../catalog";
 import { isStepComplete, isStepReachable } from "../progress";
 import type { OnboardingState } from "../schema";
@@ -22,7 +23,10 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
 
   return (
     <div className={`mx-auto flex w-full max-w-6xl flex-1 flex-col ${GUTTER}`}>
-      <header className="flex items-center justify-between gap-4 pt-6 pb-5">
+      <header
+        className="flex items-center justify-between gap-4 pt-6 pb-5"
+        style={{ viewTransitionName: "site-header" }}
+      >
         <Link
           href="/"
           className="flex items-center gap-3 rounded-lg font-display text-body font-bold tracking-[-0.01em] whitespace-nowrap"
@@ -39,7 +43,9 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
             Metas <span className="tabular">{PLAN_YEAR}</span>
           </span>
         </Link>
-        <AccountMenu />
+        <AccountMenu>
+          <SoundToggle />
+        </AccountMenu>
       </header>
 
       {snap.status === "ready" ? (
@@ -90,7 +96,11 @@ function CourtSteps({ state }: { state: OnboardingState }) {
   const doneCount = STEPS.filter((s) => isStepComplete(state, s.id)).length;
 
   return (
-    <nav aria-label="Etapas do planejamento" className="relative">
+    <nav
+      aria-label="Etapas do planejamento"
+      className="relative"
+      style={{ viewTransitionName: "court-steps" }}
+    >
       {/* A rede, de borda a borda da tela */}
       <div
         aria-hidden
@@ -104,7 +114,7 @@ function CourtSteps({ state }: { state: OnboardingState }) {
               {/* trecho da rede: cobalt fino quando concluído */}
               <span
                 aria-hidden
-                className={`absolute inset-x-0 top-0 h-0.5 ${station.done ? "bg-cobalt" : ""}`}
+                className={`absolute inset-x-0 top-0 h-0.5 origin-left bg-cobalt transition-transform duration-500 ease-out-expo motion-reduce:transition-none ${station.done ? "scale-x-100" : "scale-x-0"}`}
               />
               <span
                 aria-hidden
@@ -136,7 +146,13 @@ function CourtSteps({ state }: { state: OnboardingState }) {
           return (
             <li key={station.key} className="min-w-0">
               {station.reachable && !current ? (
-                <Link href={station.href} className={`${base} hover:bg-high`}>
+                <Link
+                  href={station.href}
+                  transitionTypes={[
+                    index > currentIndex ? "nav-forward" : "nav-back",
+                  ]}
+                  className={`${base} hover:bg-high`}
+                >
                   {content}
                 </Link>
               ) : (
@@ -188,6 +204,34 @@ function CourtSteps({ state }: { state: OnboardingState }) {
  */
 export function OnboardingGate({ children }: { children: ReactNode }) {
   const snap = useOnboarding();
+  // Avançar desliza a etapa para a esquerda; voltar, para a direita.
+  // Sem tipo (salvar, recarregar), nada se move.
+  return (
+    <ViewTransition
+      enter={{
+        "nav-forward": "nav-forward",
+        "nav-back": "nav-back",
+        default: "none",
+      }}
+      exit={{
+        "nav-forward": "nav-forward",
+        "nav-back": "nav-back",
+        default: "none",
+      }}
+      default="none"
+    >
+      <GateContent snap={snap}>{children}</GateContent>
+    </ViewTransition>
+  );
+}
+
+function GateContent({
+  snap,
+  children,
+}: {
+  snap: ReturnType<typeof useOnboarding>;
+  children: ReactNode;
+}) {
   if (snap.status === "loading") return <LoadingSkeleton />;
   if (snap.status === "corrupt") {
     return <CorruptState raw={snap.raw} error={snap.error} />;
