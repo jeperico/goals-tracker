@@ -1,104 +1,23 @@
 "use client";
 
-import { ArrowRight, X } from "lucide-react";
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useId } from "react";
 import { PLAN_YEAR } from "../catalog";
 import {
   DEFAULT_DEADLINE,
   describeMetric,
   krIssues,
+  LEVELS,
+  levelsIssue,
   looksLikeTask,
   smartState,
-  stepsIssue,
   YEAR_START,
 } from "../okr";
-import { type KeyResult, type KrKind, MAX_STEPS } from "../schema";
+import type { KeyResult, KrKind } from "../schema";
 import { DoneMark } from "./marks";
 import { NumberField } from "./NumberField";
 
-/**
- * Degraus intermediários da escada de alvos (ex.: 4 → 6 → 8 → 10 antes do
- * alvo 12). O alvo continua sendo o último degrau.
- */
-function StepsEditor({
-  steps,
-  onChange,
-}: {
-  steps: number[];
-  onChange: (steps: number[]) => void;
-}) {
-  const id = useId();
-  // Rascunho com vazios, para dar para adicionar um degrau antes de digitar.
-  const [draft, setDraft] = useState<(number | null)[]>(steps);
-  const [seen, setSeen] = useState(steps);
-  if (steps !== seen) {
-    setSeen(steps);
-    const committed = draft.filter((v): v is number => v !== null);
-    if (committed.join() !== steps.join()) setDraft(steps);
-  }
-
-  function update(next: (number | null)[]) {
-    setDraft(next);
-    onChange(next.filter((v): v is number => v !== null));
-  }
-
-  if (draft.length === 0) {
-    return (
-      <button
-        type="button"
-        onClick={() => setDraft([null])}
-        className="self-start text-label text-ink-muted underline decoration-line-strong underline-offset-4 hover:text-ink hover:decoration-cobalt"
-      >
-        + Adicionar degraus (escada de alvos)
-      </button>
-    );
-  }
-
-  return (
-    <fieldset className="flex flex-col gap-2 rounded-lg border border-dashed border-line-strong p-3">
-      <legend className="px-1 text-label text-ink-muted">
-        Degraus antes do alvo (até {MAX_STEPS})
-      </legend>
-      <div className="flex flex-wrap items-center gap-2">
-        {draft.map((value, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a posição é a identidade do degrau
-          <div key={i} className="flex items-center gap-1">
-            <NumberField
-              aria-label={`Degrau ${i + 1}`}
-              id={`${id}-step-${i}`}
-              value={value}
-              onValueChange={(v) =>
-                update(draft.map((old, j) => (j === i ? v : old)))
-              }
-              placeholder={`${i + 1}º`}
-              className="w-20 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-label tabular-nums placeholder:text-ink-muted/70 focus:border-cobalt focus:outline-none"
-            />
-            <button
-              type="button"
-              aria-label={`Remover degrau ${i + 1}`}
-              onClick={() => update(draft.filter((_, j) => j !== i))}
-              className="grid size-8 place-items-center rounded-full text-ink-muted transition-colors hover:bg-high hover:text-ink"
-            >
-              <X aria-hidden className="size-4" strokeWidth={2} />
-            </button>
-          </div>
-        ))}
-        {draft.length < MAX_STEPS && (
-          <button
-            type="button"
-            onClick={() => setDraft([...draft, null])}
-            className="rounded-full border border-dashed border-line-strong px-3 py-1.5 text-label text-ink-muted hover:border-cobalt hover:text-ink"
-          >
-            + degrau
-          </button>
-        )}
-      </div>
-    </fieldset>
-  );
-}
-
 const KINDS: { id: KrKind; label: string; hint: string }[] = [
-  { id: "numeric", label: "Numérico", hint: "De um número a outro" },
+  { id: "numeric", label: "Numérico", hint: "Piso, Target, Stretch, Moonshot" },
   { id: "milestone", label: "Marco", hint: "Feito ou não feito" },
 ];
 
@@ -195,7 +114,7 @@ export function KrEditor({
   const metric = describeMetric(kr);
   const smart = smartState(kr);
   const task = looksLikeTask(kr.title);
-  const stepError = stepsIssue(kr);
+  const levelError = levelsIssue(kr);
 
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface/60 p-4 sm:p-5">
@@ -266,43 +185,49 @@ export function KrEditor({
         </fieldset>
 
         {kr.kind === "numeric" && (
-          <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2 sm:grid-cols-[8rem_auto_8rem_1fr]">
-            <div className="flex flex-col gap-1">
-              <label
-                htmlFor={`${id}-start`}
-                className="text-label text-ink-muted"
-              >
-                Partida
-              </label>
-              <NumberField
-                id={`${id}-start`}
-                value={kr.start}
-                onValueChange={(start) => onPatch({ start })}
-                placeholder="0"
-                className={`${fieldClass} tabular-nums`}
-              />
+          <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {LEVELS.map((level) => {
+                const commitment = level.key === "target";
+                return (
+                  <div
+                    key={level.key}
+                    className={`flex flex-col gap-1 rounded-lg p-2 ${
+                      commitment ? "bg-cobalt-soft" : ""
+                    }`}
+                  >
+                    <label
+                      htmlFor={`${id}-${level.key}`}
+                      className={`text-label ${
+                        commitment ? "font-medium text-ink" : "text-ink-muted"
+                      }`}
+                    >
+                      {level.label}
+                      {!level.required && (
+                        <span className="font-normal text-ink-muted">
+                          {" "}
+                          · opcional
+                        </span>
+                      )}
+                    </label>
+                    <NumberField
+                      id={`${id}-${level.key}`}
+                      value={kr[level.key]}
+                      onValueChange={(value) => onPatch({ [level.key]: value })}
+                      aria-describedby={`${id}-${level.key}-meaning`}
+                      className={`${fieldClass} tabular-nums`}
+                    />
+                    <span
+                      id={`${id}-${level.key}-meaning`}
+                      className="text-label leading-snug text-ink-muted"
+                    >
+                      {level.meaning}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
-            <ArrowRight
-              aria-hidden
-              className="mb-3 size-4 text-ink-muted"
-              strokeWidth={2}
-            />
-            <div className="flex flex-col gap-1">
-              <label
-                htmlFor={`${id}-target`}
-                className="text-label text-ink-muted"
-              >
-                Alvo
-              </label>
-              <NumberField
-                id={`${id}-target`}
-                value={kr.target}
-                onValueChange={(target) => onPatch({ target })}
-                placeholder="5"
-                className={`${fieldClass} tabular-nums`}
-              />
-            </div>
-            <div className="col-span-3 flex flex-col gap-1 sm:col-span-1">
+            <div className="flex flex-col gap-1 sm:w-64">
               <label
                 htmlFor={`${id}-unit`}
                 className="text-label text-ink-muted"
@@ -319,19 +244,15 @@ export function KrEditor({
             </div>
           </div>
         )}
-        {kr.kind === "numeric" && (
-          <StepsEditor
-            steps={kr.steps}
-            onChange={(steps) => onPatch({ steps })}
-          />
-        )}
         {metric && (
           <p className="text-label text-cobalt-text first-letter:uppercase">
             {metric}
           </p>
         )}
-        {stepError && (
-          <p className="text-label text-cobalt-text">{stepError}.</p>
+        {levelError && (
+          <p className="text-label text-cobalt-text first-letter:uppercase">
+            {levelError}.
+          </p>
         )}
       </div>
 

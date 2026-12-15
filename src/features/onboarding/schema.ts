@@ -32,10 +32,11 @@ const keyResultSchema = z.object({
   title: z.string(),
   kind: z.enum(KR_KINDS),
   unit: z.string(),
-  start: z.number().nullable(),
+  /** Níveis de atingimento (KR numérico). Piso e Target são obrigatórios. */
+  floor: z.number().nullable(),
   target: z.number().nullable(),
-  /** Degraus intermediários entre a partida e o alvo (escada de alvos). */
-  steps: z.array(z.number()).max(4),
+  stretch: z.number().nullable(),
+  moonshot: z.number().nullable(),
   /** YYYY-MM-DD, ou vazio se o campo de data foi limpo. */
   deadline: z.union([z.iso.date(), z.literal("")]),
   smart: z.object({
@@ -49,7 +50,6 @@ const keyResultSchema = z.object({
 });
 
 export const MAX_KRS = 3;
-export const MAX_STEPS = 4;
 
 const objectiveSchema = z.object({
   area: z.enum(AREAS),
@@ -75,7 +75,7 @@ const areaObjectiveSchema = z.object({
 });
 
 export const onboardingSchema = z.object({
-  schemaVersion: z.literal(3),
+  schemaVersion: z.literal(4),
   year: z.literal(PLAN_YEAR),
   updatedAt: isoDate,
   stove: z.object({
@@ -131,7 +131,7 @@ export function emptyFlags(): CriterionFlags {
 
 export function createEmptyState(): OnboardingState {
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     year: PLAN_YEAR,
     updatedAt: new Date().toISOString(),
     stove: {
@@ -191,9 +191,50 @@ function v2toV3(data: Raw): Raw {
   };
 }
 
+/** KR v3 → v4: o alvo vira Target; partida e degraus saem. */
+function krV3toV4(kr: unknown): unknown {
+  if (!isRecord(kr)) return kr;
+  const { start: _start, steps: _steps, ...rest } = kr;
+  return { floor: null, stretch: null, moonshot: null, ...rest };
+}
+
+function objectiveV3toV4(objective: unknown): unknown {
+  if (!isRecord(objective) || !Array.isArray(objective.keyResults)) {
+    return objective;
+  }
+  return { ...objective, keyResults: objective.keyResults.map(krV3toV4) };
+}
+
+/** v3 → v4: KRs numéricos com Piso, Target, Stretch e Moonshot. */
+function v3toV4(data: Raw): Raw {
+  const big3 = isRecord(data.big3) ? data.big3 : {};
+  const objectives = isRecord(big3.objectives) ? big3.objectives : {};
+  const lifeAreas = isRecord(data.lifeAreas) ? data.lifeAreas : {};
+  return {
+    ...data,
+    schemaVersion: 4,
+    big3: {
+      ...big3,
+      objectives: Object.fromEntries(
+        Object.entries(objectives).map(([key, objective]) => [
+          key,
+          objectiveV3toV4(objective),
+        ]),
+      ),
+    },
+    lifeAreas: {
+      ...lifeAreas,
+      objectives: Array.isArray(lifeAreas.objectives)
+        ? lifeAreas.objectives.map(objectiveV3toV4)
+        : lifeAreas.objectives,
+    },
+  };
+}
+
 const MIGRATIONS: Record<number, (data: Raw) => Raw> = {
   1: (data) => ({ ...data, schemaVersion: 2, big3: { objectives: {} } }),
   2: v2toV3,
+  3: v3toV4,
 };
 
 /** Leva dados de versões anteriores para a versão atual, antes de validar. */

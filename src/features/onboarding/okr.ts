@@ -11,9 +11,10 @@ export function newKeyResult(): KeyResult {
     title: "",
     kind: "numeric",
     unit: "",
-    start: null,
+    floor: null,
     target: null,
-    steps: [],
+    stretch: null,
+    moonshot: null,
     deadline: DEFAULT_DEADLINE,
     smart: { specific: false, achievable: false, relevant: false },
     confidence: null,
@@ -43,7 +44,7 @@ export function orphanAreas(state: OnboardingState): AreaId[] {
 
 export function isMeasurable(kr: KeyResult): boolean {
   if (kr.kind === "milestone") return kr.title.trim().length > 0;
-  return kr.start !== null && kr.target !== null && kr.start !== kr.target;
+  return kr.floor !== null && kr.target !== null && kr.floor !== kr.target;
 }
 
 export function isTimeBound(kr: KeyResult): boolean {
@@ -69,12 +70,12 @@ export function krIssues(kr: KeyResult): string[] {
   const issues: string[] = [];
   if (!kr.title.trim()) issues.push("descrever o resultado");
   if (kr.kind === "numeric") {
-    if (kr.start === null || kr.target === null) {
-      issues.push("preencher partida e alvo");
-    } else if (kr.start === kr.target) {
-      issues.push("a partida é igual ao alvo");
-    } else if (stepsIssue(kr)) {
-      issues.push(stepsIssue(kr) as string);
+    if (kr.floor === null || kr.target === null) {
+      issues.push("preencher piso e target");
+    } else if (kr.floor === kr.target) {
+      issues.push("o piso é igual ao target");
+    } else if (levelsIssue(kr)) {
+      issues.push(levelsIssue(kr) as string);
     }
   }
   if (!kr.deadline) issues.push("definir o prazo");
@@ -88,22 +89,69 @@ export function krIssues(kr: KeyResult): string[] {
   return issues;
 }
 
+// ——— Níveis ———
+
+export const LEVELS = [
+  {
+    key: "floor",
+    label: "Piso",
+    meaning: "Mínimo aceitável. Abaixo disso, o KR não foi atingido.",
+    required: true,
+  },
+  {
+    key: "target",
+    label: "Target",
+    meaning: "O compromisso. É o resultado esperado.",
+    required: true,
+  },
+  {
+    key: "stretch",
+    label: "Stretch",
+    meaning: "Superação. Exige execução acima do planejado.",
+    required: false,
+  },
+  {
+    key: "moonshot",
+    label: "Moonshot",
+    meaning: "Extraordinário. Muito ambicioso, mas não impossível.",
+    required: false,
+  },
+] as const satisfies readonly {
+  key: keyof KeyResult;
+  label: string;
+  meaning: string;
+  required: boolean;
+}[];
+
+export type LevelKey = (typeof LEVELS)[number]["key"];
+
+/** Aumentar (piso < target) ou reduzir; null sem piso e target distintos. */
+export function krDirection(kr: KeyResult): "up" | "down" | null {
+  if (kr.floor === null || kr.target === null || kr.floor === kr.target) {
+    return null;
+  }
+  return kr.target > kr.floor ? "up" : "down";
+}
+
 /**
- * Degraus precisam ir da partida em direção ao alvo, em ordem estrita, e
- * ficar entre os dois. Retorna o motivo, ou null se estiverem ok.
+ * Os níveis preenchidos seguem a direção, em ordem estrita, do piso ao
+ * moonshot. Retorna o motivo, ou null se estiverem ok.
  */
-export function stepsIssue(kr: KeyResult): string | null {
-  if (kr.kind !== "numeric" || kr.steps.length === 0) return null;
-  if (kr.start === null || kr.target === null) return null;
-  const up = kr.target > kr.start;
-  const ladder = [kr.start, ...kr.steps, kr.target];
+export function levelsIssue(kr: KeyResult): string | null {
+  if (kr.kind !== "numeric") return null;
+  const direction = krDirection(kr);
+  if (!direction) return null;
+  const up = direction === "up";
+  const ladder = LEVELS.map((level) => kr[level.key]).filter(
+    (value): value is number => value !== null,
+  );
   const ordered = ladder.every(
     (value, i) =>
       i === 0 || (up ? value > ladder[i - 1] : value < ladder[i - 1]),
   );
   return ordered
     ? null
-    : `os degraus precisam ${up ? "crescer" : "diminuir"} da partida até o alvo`;
+    : `os níveis precisam ${up ? "crescer" : "diminuir"} do piso ao moonshot`;
 }
 
 /** Objetivo dos Big 3 ou de uma área: título + 1 a 3 KRs. */
@@ -141,16 +189,15 @@ export function formatNumber(value: number): string {
 
 export function describeMetric(kr: KeyResult): string | null {
   if (kr.kind === "milestone") return "Marco: feito ou não feito";
-  if (kr.start === null || kr.target === null || kr.start === kr.target) {
-    return null;
-  }
-  const verb = kr.target > kr.start ? "aumentar" : "reduzir";
+  const direction = krDirection(kr);
+  if (!direction) return null;
+  const verb = direction === "up" ? "aumentar" : "reduzir";
   const unit = kr.unit.trim() ? ` ${kr.unit.trim()}` : "";
-  if (kr.steps.length) {
-    const ladder = [kr.start, ...kr.steps, kr.target].map(formatNumber);
-    return `${verb} em degraus: ${ladder.join(" → ")}${unit}`;
-  }
-  return `${verb} de ${formatNumber(kr.start)} para ${formatNumber(kr.target)}${unit}`;
+  const levels = LEVELS.flatMap((level) => {
+    const value = kr[level.key];
+    return value === null ? [] : [`${level.label} ${formatNumber(value)}`];
+  });
+  return `${verb} · ${levels.join(" · ")}${unit}`;
 }
 
 export function formatDeadline(deadline: string): string {
@@ -227,15 +274,22 @@ export function realityMissing(state: OnboardingState): string[] {
   return missing;
 }
 
-/** Campos que mudam a meta: editá-los zera a confiança dada antes. */
+/**
+ * Campos que mudam a meta: editá-los zera a confiança dada antes. A nota
+ * mede o Target; piso, stretch e moonshot são faixas e não entram.
+ */
 const GOAL_FIELDS = [
   "title",
   "kind",
   "unit",
-  "start",
   "target",
   "deadline",
 ] as const satisfies readonly (keyof KeyResult)[];
+
+/** O compromisso mudou de `before` para `after`. */
+export function goalChanged(before: KeyResult, after: KeyResult): boolean {
+  return GOAL_FIELDS.some((field) => before[field] !== after[field]);
+}
 
 export function patchKeyResult(
   kr: KeyResult,

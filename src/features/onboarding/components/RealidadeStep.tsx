@@ -7,6 +7,7 @@ import {
   describeMetric,
   focusAreas,
   formatDeadline,
+  goalChanged,
   krIssues,
   type RealityStatus,
   realityMissing,
@@ -169,13 +170,7 @@ function LowConfidencePanel({ area, kr }: { area: AreaId; kr: KeyResult }) {
   );
   const [draft, setDraft] = useState<KeyResult>(kr);
   const draftIssues = krIssues(draft);
-  const changed =
-    draft.title !== kr.title ||
-    draft.kind !== kr.kind ||
-    draft.unit !== kr.unit ||
-    draft.start !== kr.start ||
-    draft.target !== kr.target ||
-    draft.deadline !== kr.deadline;
+  const changed = goalChanged(kr, draft);
 
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-cobalt-soft/60 p-4 sm:p-5">
@@ -231,7 +226,7 @@ function LowConfidencePanel({ area, kr }: { area: AreaId; kr: KeyResult }) {
               </button>
               <span className="text-label text-ink-muted">
                 {!changed
-                  ? "Mude o alvo, o prazo ou o texto para salvar."
+                  ? "Mude o target, o prazo ou o texto para salvar."
                   : draftIssues.length
                     ? `Falta: ${draftIssues.join(", ")}.`
                     : "Ao salvar, a nota zera e a pergunta volta."}
