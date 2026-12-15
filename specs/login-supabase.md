@@ -84,8 +84,8 @@ create table public.plans (
 - [ ] Duas abas: salvar na aba 1 e depois alterar na aba 2 mostra o aviso de conflito, sem sobrescrever.
 - [ ] "Sair" encerra a sessão e leva a `/entrar`.
 - [x] Advisors de segurança do Supabase sem alertas para o schema `public`.
-- [ ] Deploy na Vercel funcionando no `*.vercel.app` com login de ponta a ponta.
-- [ ] `npm run lint` e `npm run build` passam.
+- [x] Deploy na Vercel funcionando no `*.vercel.app` com login de ponta a ponta.
+- [x] `npm run lint` e `npm run build` passam.
 
 ## Decisões técnicas
 - `@supabase/ssr` + `@supabase/supabase-js`. Chave publicável (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) e URL no ambiente; nenhuma chave secreta no app.
@@ -109,7 +109,7 @@ Não há ferramenta para mexer nessas opções daqui; eu passo os valores exatos
 - [x] 4. Repositório assíncrono no Supabase, store com salvamento agrupado, indicador e conflito.
 - [x] 5. Migração do localStorage no primeiro login; importar JSON grava na nuvem.
 - [x] 6. Cabeçalhos de segurança; testes de RLS com dois usuários.
-- [ ] 7. Projeto na Vercel ligado ao GitHub, variáveis, deploy e teste de ponta a ponta.
+- [x] 7. Projeto na Vercel ligado ao GitHub, variáveis, deploy e teste de ponta a ponta.
 
 ## Perguntas abertas
 - Sem confirmação de e-mail, alguém pode criar conta com um e-mail que não é dele. Os dados continuam isolados por conta, então o risco é só de "ocupar" um e-mail; aceitável até haver SMTP?
