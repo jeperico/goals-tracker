@@ -18,7 +18,7 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
       <header className="flex flex-col gap-5 border-b border-line py-6 sm:flex-row sm:items-center sm:justify-between">
         <Link
           href="/"
-          className="font-display text-lg tracking-tight text-foreground"
+          className="font-display text-lg tracking-tight whitespace-nowrap text-foreground"
         >
           Metas <span className="text-ember">{PLAN_YEAR}</span>
         </Link>
@@ -59,7 +59,7 @@ function StepProgress({ state }: { state: OnboardingState }) {
 
   return (
     <nav aria-label="Etapas do onboarding">
-      <ol className="flex items-center gap-1 text-sm">
+      <ol className="flex flex-wrap items-center gap-y-2 text-sm sm:gap-x-1">
         {STEPS.map((step, index) => {
           const current = pathname === step.href;
           const done = isStepComplete(state, step.id);
@@ -79,7 +79,7 @@ function StepProgress({ state }: { state: OnboardingState }) {
           );
           const label = (
             <span
-              className={`hidden sm:inline ${current ? "font-medium text-foreground" : "text-muted"}`}
+              className={`whitespace-nowrap ${current ? "hidden font-medium text-foreground sm:inline" : "hidden text-muted lg:inline"}`}
             >
               {step.label}
             </span>
@@ -87,7 +87,10 @@ function StepProgress({ state }: { state: OnboardingState }) {
           return (
             <li key={step.id} className="flex items-center gap-1">
               {index > 0 && (
-                <span aria-hidden className="mx-1 h-px w-4 bg-line-strong" />
+                <span
+                  aria-hidden
+                  className="mx-0.5 h-px w-2 bg-line-strong sm:mx-1 sm:w-4"
+                />
               )}
               {reachable && !current ? (
                 <Link
@@ -110,7 +113,7 @@ function StepProgress({ state }: { state: OnboardingState }) {
           );
         })}
         {allDone && (
-          <li className="ml-2">
+          <li className="ml-1 sm:ml-2">
             <Link
               href={SUMMARY_HREF}
               className={`rounded-full px-3 py-1.5 text-sm ${

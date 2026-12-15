@@ -148,8 +148,8 @@ export function PrioridadesStep() {
         </p>
       }
       missing={[]}
-      nextLabel="Concluir"
-      nextHref="/onboarding/resumo"
+      nextLabel="Confirmar ordem"
+      nextHref="/onboarding/big3"
       onNext={() =>
         updateOnboarding((s) => ({
           ...s,

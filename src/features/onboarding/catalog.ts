@@ -98,6 +98,8 @@ export const STEPS = [
   { id: "fogao", label: "Fogão", href: "/onboarding/fogao" },
   { id: "roda", label: "Roda da Vida", href: "/onboarding/roda" },
   { id: "prioridades", label: "Prioridades", href: "/onboarding/prioridades" },
+  { id: "big3", label: "Big 3", href: "/onboarding/big3" },
+  { id: "realidade", label: "Realidade", href: "/onboarding/realidade" },
 ] as const;
 export type StepId = (typeof STEPS)[number]["id"];
 export const SUMMARY_HREF = "/onboarding/resumo";

@@ -66,16 +66,19 @@ export function StepPage({
         {previous ? (
           <Link
             href={previous.href}
-            className="self-start rounded-full px-3 py-2 text-sm text-muted hover:text-foreground"
+            className="shrink-0 self-start rounded-full px-3 py-2 text-sm whitespace-nowrap text-muted hover:text-foreground"
           >
             ← {previous.label}
           </Link>
         ) : (
           <span />
         )}
-        <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-col items-stretch gap-2 sm:flex-row sm:items-center">
           {!canAdvance && (
-            <p className="text-sm text-muted" id={`${step}-missing`}>
+            <p
+              className="line-clamp-2 text-sm text-muted sm:text-right"
+              id={`${step}-missing`}
+            >
               Falta: {missing.join(", ")}.
             </p>
           )}
@@ -87,7 +90,7 @@ export function StepPage({
               onNext?.();
               router.push(nextHref);
             }}
-            className="rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background transition enabled:hover:bg-ember-strong disabled:cursor-not-allowed disabled:opacity-35"
+            className="shrink-0 rounded-full bg-foreground px-6 py-3 text-sm font-medium whitespace-nowrap text-background transition enabled:hover:bg-ember-strong disabled:cursor-not-allowed disabled:opacity-35"
           >
             {nextLabel} →
           </button>

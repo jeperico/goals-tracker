@@ -25,8 +25,37 @@ const flagsSchema = z.object({
   vontade: z.boolean(),
 }) satisfies z.ZodType<Record<Criterion, boolean>>;
 
+export const KR_KINDS = ["numeric", "milestone"] as const;
+
+const keyResultSchema = z.object({
+  id: z.string().min(1),
+  title: z.string(),
+  kind: z.enum(KR_KINDS),
+  unit: z.string(),
+  start: z.number().nullable(),
+  target: z.number().nullable(),
+  /** YYYY-MM-DD, ou vazio se o campo de data foi limpo. */
+  deadline: z.union([z.iso.date(), z.literal("")]),
+  smart: z.object({
+    specific: z.boolean(),
+    achievable: z.boolean(),
+    relevant: z.boolean(),
+  }),
+  confidence: score,
+  firstConfidence: score,
+  lowConfidenceNote: z.string(),
+});
+
+export const MAX_KRS = 3;
+
+const objectiveSchema = z.object({
+  area: z.enum(AREAS),
+  title: z.string(),
+  keyResults: z.array(keyResultSchema).min(1).max(MAX_KRS),
+});
+
 export const onboardingSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   year: z.literal(PLAN_YEAR),
   updatedAt: isoDate,
   stove: z.object({
@@ -51,10 +80,17 @@ export const onboardingSchema = z.object({
     flags: z.record(z.enum(AREAS), flagsSchema),
     confirmedAt: isoDate.nullable(),
   }),
+  big3: z.object({
+    /** Por área, para o OKR sobreviver a mudanças nas Prioridades. */
+    objectives: z.partialRecord(z.enum(AREAS), objectiveSchema),
+  }),
 });
 
 export type OnboardingState = z.infer<typeof onboardingSchema>;
 export type CriterionFlags = z.infer<typeof flagsSchema>;
+export type KeyResult = z.infer<typeof keyResultSchema>;
+export type KrKind = KeyResult["kind"];
+export type Objective = z.infer<typeof objectiveSchema>;
 
 function mapKeys<K extends string, V>(
   keys: readonly K[],
@@ -69,7 +105,7 @@ export function emptyFlags(): CriterionFlags {
 
 export function createEmptyState(): OnboardingState {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     year: PLAN_YEAR,
     updatedAt: new Date().toISOString(),
     stove: {
@@ -91,6 +127,7 @@ export function createEmptyState(): OnboardingState {
       flags: mapKeys(AREAS, emptyFlags),
       confirmedAt: null,
     },
+    big3: { objectives: {} },
   };
 }
 
@@ -98,8 +135,22 @@ export type ParseResult =
   | { ok: true; state: OnboardingState }
   | { ok: false; error: string };
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Leva dados de versões anteriores para a versão atual, antes de validar. */
+export function migrate(raw: unknown): unknown {
+  if (!isRecord(raw)) return raw;
+  let data = raw;
+  if (data.schemaVersion === 1) {
+    data = { ...data, schemaVersion: 2, big3: { objectives: {} } };
+  }
+  return data;
+}
+
 export function parseState(raw: unknown): ParseResult {
-  const result = onboardingSchema.safeParse(raw);
+  const result = onboardingSchema.safeParse(migrate(raw));
   if (result.success) return { ok: true, state: result.data };
   const first = result.error.issues[0];
   const where = first?.path.join(".") || "raiz";

@@ -13,7 +13,14 @@ import {
   STEPS,
   ZONES,
 } from "../catalog";
+import {
+  CONFIDENCE_OK,
+  describeMetric,
+  focusAreas,
+  formatDeadline,
+} from "../okr";
 import { gapOf, resumeHref } from "../progress";
+import type { KeyResult } from "../schema";
 import { useOnboardingState } from "../store";
 import { Burner } from "./Burner";
 import { exportOnboarding } from "./DataTools";
@@ -42,10 +49,12 @@ export function ResumoView() {
           Seu {PLAN_YEAR} em <em className="text-ember">três focos</em>.
         </h1>
         <p className="text-lg leading-relaxed text-muted">
-          É a base para definir as metas. Dá para voltar e ajustar qualquer
+          Os Big 3 são o centro do seu ano. Dá para voltar e ajustar qualquer
           etapa quando quiser.
         </p>
       </section>
+
+      <Big3Summary />
 
       {/* Zonas */}
       <section className="grid gap-4 md:grid-cols-3">
@@ -169,6 +178,88 @@ export function ResumoView() {
         </button>
       </div>
     </main>
+  );
+}
+
+function Big3Summary() {
+  const state = useOnboardingState();
+  const areas = focusAreas(state);
+
+  return (
+    <section
+      aria-labelledby="big3-title"
+      className="flex flex-col gap-4 rounded-[2rem] bg-foreground p-5 text-background sm:p-8"
+    >
+      <div className="flex items-baseline justify-between">
+        <h2 id="big3-title" className="font-display text-3xl">
+          Big 3
+        </h2>
+        <Link
+          href={STEPS[3].href}
+          className="text-sm text-background/60 hover:text-background"
+        >
+          Editar
+        </Link>
+      </div>
+      <ol className="flex flex-col divide-y divide-background/10">
+        {areas.map((area, index) => {
+          const objective = state.big3.objectives[area];
+          if (!objective) return null;
+          return (
+            <li
+              key={area}
+              className="grid gap-4 py-6 first:pt-2 last:pb-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-8"
+            >
+              <div className="flex gap-4">
+                <span className="font-display text-5xl leading-none text-ember tabular-nums">
+                  {index + 1}
+                </span>
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-medium tracking-[0.14em] text-background/60 uppercase">
+                    {AREA_META[area].label}
+                  </span>
+                  <p className="font-display text-2xl leading-snug text-balance">
+                    {objective.title}
+                  </p>
+                </div>
+              </div>
+              <ul className="flex flex-col gap-3">
+                {objective.keyResults.map((kr) => (
+                  <KrLine key={kr.id} kr={kr} />
+                ))}
+              </ul>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+function KrLine({ kr }: { kr: KeyResult }) {
+  const confident = (kr.confidence ?? 0) >= CONFIDENCE_OK;
+  return (
+    <li className="flex items-start justify-between gap-4 rounded-2xl bg-background/[0.06] px-4 py-3">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="font-medium">{kr.title}</span>
+        <span className="text-xs text-background/60 first-letter:uppercase">
+          {describeMetric(kr)} · até {formatDeadline(kr.deadline)}
+        </span>
+        {!confident && kr.lowConfidenceNote && (
+          <span className="text-xs text-background/60 italic">
+            Mantido: {kr.lowConfidenceNote}
+          </span>
+        )}
+      </div>
+      <span
+        title="Confiança num mês ruim"
+        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium tabular-nums ${
+          confident ? "bg-calm text-white" : "bg-warn text-white"
+        }`}
+      >
+        {kr.confidence ?? "–"}/10
+      </span>
+    </li>
   );
 }
 

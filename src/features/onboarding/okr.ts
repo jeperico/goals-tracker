@@ -1,0 +1,227 @@
+import { AREA_META, type AreaId, PLAN_YEAR } from "./catalog";
+import type { KeyResult, Objective, OnboardingState } from "./schema";
+
+export const CONFIDENCE_OK = 7;
+export const DEFAULT_DEADLINE = `${PLAN_YEAR}-12-31`;
+export const YEAR_START = `${PLAN_YEAR}-01-01`;
+
+export function newKeyResult(): KeyResult {
+  return {
+    id: crypto.randomUUID(),
+    title: "",
+    kind: "numeric",
+    unit: "",
+    start: null,
+    target: null,
+    deadline: DEFAULT_DEADLINE,
+    smart: { specific: false, achievable: false, relevant: false },
+    confidence: null,
+    firstConfidence: null,
+    lowConfidenceNote: "",
+  };
+}
+
+export function newObjective(area: AreaId): Objective {
+  return { area, title: "", keyResults: [newKeyResult()] };
+}
+
+/** As 3 áreas de foco, na ordem das Prioridades. */
+export function focusAreas(state: OnboardingState): AreaId[] {
+  return state.priorities.order?.slice(0, 3) ?? [];
+}
+
+/** OKRs de áreas que saíram do top 3. */
+export function orphanAreas(state: OnboardingState): AreaId[] {
+  const focus = new Set(focusAreas(state));
+  return (Object.keys(state.big3.objectives) as AreaId[]).filter(
+    (area) => !focus.has(area),
+  );
+}
+
+// ——— SMART ———
+
+export function isMeasurable(kr: KeyResult): boolean {
+  if (kr.kind === "milestone") return kr.title.trim().length > 0;
+  return kr.start !== null && kr.target !== null && kr.start !== kr.target;
+}
+
+export function isTimeBound(kr: KeyResult): boolean {
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(kr.deadline) &&
+    kr.deadline >= YEAR_START &&
+    kr.deadline <= DEFAULT_DEADLINE
+  );
+}
+
+export function smartState(kr: KeyResult) {
+  return {
+    specific: kr.smart.specific,
+    measurable: isMeasurable(kr),
+    achievable: kr.smart.achievable,
+    relevant: kr.smart.relevant,
+    timeBound: isTimeBound(kr),
+  };
+}
+
+/** O que falta para o KR estar completo; vazio = completo. */
+export function krIssues(kr: KeyResult): string[] {
+  const issues: string[] = [];
+  if (!kr.title.trim()) issues.push("descrever o resultado");
+  if (kr.kind === "numeric") {
+    if (kr.start === null || kr.target === null) {
+      issues.push("preencher partida e alvo");
+    } else if (kr.start === kr.target) {
+      issues.push("a partida é igual ao alvo");
+    }
+  }
+  if (!kr.deadline) issues.push("definir o prazo");
+  else if (!isTimeBound(kr)) issues.push(`o prazo precisa ser em ${PLAN_YEAR}`);
+  const unchecked = [
+    !kr.smart.specific && "Específico",
+    !kr.smart.achievable && "Atingível",
+    !kr.smart.relevant && "Relevante",
+  ].filter(Boolean);
+  if (unchecked.length) issues.push(`confirmar ${unchecked.join(", ")}`);
+  return issues;
+}
+
+export function objectiveIssues(objective: Objective | undefined): string[] {
+  if (!objective) return ["escrever o objetivo", "criar um KR"];
+  const issues: string[] = [];
+  if (!objective.title.trim()) issues.push("escrever o objetivo");
+  const incomplete = objective.keyResults.filter(
+    (kr) => krIssues(kr).length > 0,
+  ).length;
+  if (incomplete) issues.push(`completar ${incomplete} KR(s)`);
+  return issues;
+}
+
+export function big3Missing(state: OnboardingState): string[] {
+  // Só o nome da área: o detalhe aparece no cabeçalho de cada bloco.
+  return focusAreas(state)
+    .filter((area) => objectiveIssues(state.big3.objectives[area]).length)
+    .map((area) => AREA_META[area].short);
+}
+
+// ——— Métrica ———
+
+export function formatNumber(value: number): string {
+  return value.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+}
+
+export function describeMetric(kr: KeyResult): string | null {
+  if (kr.kind === "milestone") return "Marco: feito ou não feito";
+  if (kr.start === null || kr.target === null || kr.start === kr.target) {
+    return null;
+  }
+  const verb = kr.target > kr.start ? "aumentar" : "reduzir";
+  const unit = kr.unit.trim() ? ` ${kr.unit.trim()}` : "";
+  return `${verb} de ${formatNumber(kr.start)} para ${formatNumber(kr.target)}${unit}`;
+}
+
+export function formatDeadline(deadline: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline)) return "sem prazo";
+  const [y, m, d] = deadline.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("pt-BR", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+// ——— Tarefa × resultado ———
+
+const TASK_VERBS = [
+  "ir",
+  "fazer",
+  "treinar",
+  "estudar",
+  "praticar",
+  "malhar",
+  "frequentar",
+  "tentar",
+  "comecar",
+  "continuar",
+  "manter o habito",
+];
+
+const FREQUENCY_PATTERNS = [
+  /\b(todo|toda|todos os|todas as) (dia|dias|semana|semanas|mes|meses|manha|manhas|noite|noites)\b/,
+  /\b\d+\s*x\s*(por|na|no|ao)\s*(dia|semana|mes)\b/,
+  /\bvezes (por|na|no|ao) (dia|semana|mes)\b/,
+  /\b(diariamente|semanalmente)\b/,
+];
+
+function normalize(text: string): string {
+  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+}
+
+/** Heurística: o texto parece tarefa ou hábito, e não um resultado. */
+export function looksLikeTask(title: string): boolean {
+  const text = normalize(title);
+  if (!text) return false;
+  if (TASK_VERBS.some((verb) => text === verb || text.startsWith(`${verb} `))) {
+    return true;
+  }
+  return FREQUENCY_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+// ——— Teste de realidade ———
+
+export type RealityStatus = "pending" | "ok" | "low" | "kept";
+
+export function realityStatus(kr: KeyResult): RealityStatus {
+  if (kr.confidence === null) return "pending";
+  if (kr.confidence >= CONFIDENCE_OK) return "ok";
+  return kr.lowConfidenceNote.trim() ? "kept" : "low";
+}
+
+export function focusKeyResults(state: OnboardingState): KeyResult[] {
+  return focusAreas(state).flatMap(
+    (area) => state.big3.objectives[area]?.keyResults ?? [],
+  );
+}
+
+export function realityMissing(state: OnboardingState): string[] {
+  const krs = focusKeyResults(state);
+  const pending = krs.filter((kr) => realityStatus(kr) === "pending").length;
+  const low = krs.filter((kr) => realityStatus(kr) === "low").length;
+  const missing: string[] = [];
+  if (pending) missing.push(`dar nota a ${pending} KR(s)`);
+  if (low) missing.push(`ajustar ou justificar ${low} KR(s) com nota até 6`);
+  return missing;
+}
+
+/** Campos que mudam a meta: editá-los zera a confiança dada antes. */
+const GOAL_FIELDS = [
+  "title",
+  "kind",
+  "unit",
+  "start",
+  "target",
+  "deadline",
+] as const satisfies readonly (keyof KeyResult)[];
+
+export function patchKeyResult(
+  kr: KeyResult,
+  patch: Partial<KeyResult>,
+): KeyResult {
+  const next = { ...kr, ...patch };
+  const goalChanged = GOAL_FIELDS.some(
+    (field) => field in patch && patch[field] !== kr[field],
+  );
+  if (goalChanged && kr.confidence !== null) {
+    next.confidence = null;
+    next.lowConfidenceNote = "";
+  }
+  return next;
+}
+
+export function rateKeyResult(kr: KeyResult, confidence: number): KeyResult {
+  return {
+    ...kr,
+    confidence,
+    firstConfidence: kr.firstConfidence ?? confidence,
+    lowConfidenceNote: confidence >= CONFIDENCE_OK ? "" : kr.lowConfidenceNote,
+  };
+}

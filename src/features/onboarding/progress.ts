@@ -9,6 +9,7 @@ import {
   ZONES,
   type ZoneId,
 } from "./catalog";
+import { big3Missing, realityMissing } from "./okr";
 import type { OnboardingState } from "./schema";
 
 export function stoveMissing(state: OnboardingState): string[] {
@@ -39,6 +40,10 @@ export function isStepComplete(state: OnboardingState, step: StepId): boolean {
       return wheelMissing(state).length === 0;
     case "prioridades":
       return state.priorities.confirmedAt !== null;
+    case "big3":
+      return big3Missing(state).length === 0;
+    case "realidade":
+      return realityMissing(state).length === 0;
   }
 }
 
