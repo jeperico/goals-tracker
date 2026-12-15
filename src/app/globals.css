@@ -115,10 +115,6 @@
   --text-display: var(--display-size);
   --text-display--line-height: var(--display-leading);
 
-  --radius-sm: 8px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -189,30 +185,14 @@ select {
   }
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .animate-flicker {
   animation: flicker 2.2s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
 
-.animate-rise {
-  animation: rise 0.5s var(--ease-out-expo) both;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .animate-flicker,
-  .animate-rise {
+  .animate-flicker {
     animation: none;
   }
 }

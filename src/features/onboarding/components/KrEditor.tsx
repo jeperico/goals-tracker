@@ -200,9 +200,7 @@ export function KrEditor({
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface/60 p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-label font-medium tracking-[0.14em] text-ink-muted uppercase">
-          KR {index + 1}
-        </span>
+        <span className="label text-ink-muted">KR {index + 1}</span>
         <div className="flex items-center gap-3">
           {showStatus && (
             <span className="text-label text-ink-muted">

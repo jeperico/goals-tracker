@@ -209,7 +209,7 @@ function Big3Summary() {
           Editar
         </Link>
       </div>
-      <ol className="flex flex-col divide-y divide-white/10">
+      <ol className="flex flex-col divide-y divide-court-on-dark">
         {areas.map((area, index) => {
           const objective = state.big3.objectives[area];
           if (!objective) return null;
@@ -223,7 +223,7 @@ function Big3Summary() {
                   {index + 1}
                 </span>
                 <div className="flex flex-col gap-1">
-                  <span className="text-label font-medium tracking-[0.14em] text-night-muted uppercase">
+                  <span className="label text-night-muted">
                     {AREA_META[area].label}
                   </span>
                   <p className="font-display text-title leading-snug text-balance">
@@ -247,7 +247,7 @@ function Big3Summary() {
 function KrLine({ kr }: { kr: KeyResult }) {
   const confident = (kr.confidence ?? 0) >= CONFIDENCE_OK;
   return (
-    <li className="flex items-start justify-between gap-4 rounded-2xl bg-white/[0.06] px-4 py-3">
+    <li className="flex items-start justify-between gap-4 rounded-2xl bg-night-raised px-4 py-3">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="font-medium">{kr.title}</span>
         <span className="text-label text-night-muted first-letter:uppercase">
@@ -295,9 +295,7 @@ function AreasSummary() {
       {groups.map(({ group, areas }) => (
         <div key={group || "__none"} className="flex flex-col gap-3">
           {groups.length > 1 && (
-            <h3 className="text-label font-medium tracking-[0.16em] text-ink-muted uppercase">
-              {group || "Sem grupo"}
-            </h3>
+            <h3 className="label text-ink-muted">{group || "Sem grupo"}</h3>
           )}
           <div className="grid gap-3 md:grid-cols-2">
             {areas.map((area) => {

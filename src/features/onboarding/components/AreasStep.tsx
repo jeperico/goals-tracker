@@ -386,7 +386,7 @@ function Big3Homes() {
         {objectives.map((objective, index) => (
           <li
             key={objective.area}
-            className="grid gap-2 rounded-2xl bg-white/[0.06] p-4 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-center"
+            className="grid gap-2 rounded-2xl bg-night-raised p-4 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-center"
           >
             <div className="flex items-baseline gap-3">
               <span className="font-display text-title leading-none font-bold text-cobalt-on-night tabular-nums">
@@ -411,7 +411,7 @@ function Big3Homes() {
               onChange={(e) =>
                 setBig3Area(objective.area, e.target.value || null)
               }
-              className="rounded-lg border border-white/20 bg-night px-3 py-2 text-label text-on-night focus:border-cobalt focus:outline-none disabled:opacity-50"
+              className="rounded-lg border border-court-on-dark bg-night px-3 py-2 text-label text-on-night focus:border-cobalt focus:outline-none disabled:opacity-50"
             >
               <option value="">
                 {list.length ? "Escolha a área…" : "Crie uma área primeiro"}

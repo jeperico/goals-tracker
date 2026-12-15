@@ -288,7 +288,7 @@ export function LifeWheel({
                 d={sectorPath(0, R, i * SLICE, (i + 1) * SLICE)}
                 fill="transparent"
                 stroke={focused === area ? "var(--cobalt-text)" : "none"}
-                strokeWidth={2.5}
+                strokeWidth={2}
               />
             </g>
           );

@@ -368,7 +368,7 @@ function PriorityItem({
                     className="sr-only"
                   />
                   {flags[c] && (
-                    <Check aria-hidden className="size-3.5" strokeWidth={2.5} />
+                    <Check aria-hidden className="size-3.5" strokeWidth={2} />
                   )}
                   {CRITERION_META[c].label}
                 </label>

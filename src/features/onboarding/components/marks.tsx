@@ -4,7 +4,7 @@ import { Check, Star } from "lucide-react";
 export function DoneMark({ children = "Completo" }: { children?: string }) {
   return (
     <span className="inline-flex items-center gap-1 font-semibold text-cobalt-text">
-      <Check aria-hidden className="size-4" strokeWidth={2.5} />
+      <Check aria-hidden className="size-4" strokeWidth={2} />
       {children}
     </span>
   );

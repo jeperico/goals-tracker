@@ -135,7 +135,7 @@ components:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.sm}"
     padding: "12px 16px"
   card:
     backgroundColor: "{colors.raised}"
@@ -177,7 +177,7 @@ The memorable material is the night glass of the four-burner stove with blue gas
 - One hue: cobalt for action, current step and selection; everything else is ink on cool grey.
 - Court lines as the signature: 2px thin rule, 6px net, square ends, bleeding to the viewport edge.
 - Four type sizes (13, 17, 24, 36/48), Space Grotesk for titles, numbers and labels, Inter for reading and controls.
-- Pills for every button, chip, tab and tag; generously rounded cards and fields.
+- Pills for every button, chip, tab and tag; generously rounded cards; fields at 8px.
 - Flat throughout: tonal layering and night inversion instead of elevation.
 - Lucide stroke icons at 2px, always paired with text.
 
@@ -254,7 +254,7 @@ The system is fully flat. There are no box shadows, drop shadows, gradients, glo
 
 ## Shapes
 
-Pills and straight lines. Every interactive object with a label (primary and secondary buttons, back link, chips, toggles, segmented tracks and tabs, status tags and confidence badges) is fully rounded. Containers are generously rounded: cards at 16px, night blocks and multi-line fields at 24px, small swatches at 8px. Against these soft shapes, the court lines are perfectly straight with square ends, 2px for the thin rule and 6px for the net, and they run edge to edge rather than stopping inside a box.
+Pills and straight lines. Every interactive object with a label (primary and secondary buttons, back link, chips, toggles, segmented tracks and tabs, status tags and confidence badges) is fully rounded. Containers are generously rounded: cards at 16px and night blocks at 24px; fields, score inputs and small swatches stay at 8px so typing surfaces read as precise, not soft. Against these soft shapes, the court lines are perfectly straight with square ends, 2px for the thin rule and 6px for the net, and they run edge to edge rather than stopping inside a box.
 
 The monogram is a cobalt rounded square with a white P drawn as a heavy square-ended stroke, crossed by a thin translucent court line.
 
@@ -291,7 +291,7 @@ Confident and few. There is one primary per screen, always bottom right.
 - **Internal Padding:** 20 to 24px, and 32px from 640px.
 
 ### Inputs / Fields
-- **Style:** 1px field-edge border, surface or raised fill, 24px radius, 12px by 16px padding, muted placeholder. Title fields set their text in Space Grotesk at the title or body size and keep an Inter placeholder.
+- **Style:** 1px field-edge border, surface or raised fill, 8px radius, 12px by 16px padding, muted placeholder. Title fields set their text in Space Grotesk at the title or body size and keep an Inter placeholder.
 - **Focus:** the border shifts to cobalt and the default outline is suppressed. The caret and native accents are cobalt.
 - **On night:** night fill, translucent white border and on-night text, with focus to cobalt.
 

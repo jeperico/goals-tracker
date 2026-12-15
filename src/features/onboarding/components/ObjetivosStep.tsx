@@ -303,10 +303,7 @@ function ObjectiveEditor({
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface/40 p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
-        <label
-          htmlFor={`${id}-title`}
-          className="text-label font-medium tracking-[0.14em] text-ink-muted uppercase"
-        >
+        <label htmlFor={`${id}-title`} className="label text-ink-muted">
           Objetivo {index + 1}
         </label>
         <div className="flex items-center gap-3">

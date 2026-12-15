@@ -1,0 +1,855 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T01:59:05+00:00",
+  "title": "Design System: Metas 2027 · Périco",
+  "extensions": {
+    "colorMeta": {
+      "cobalt": {
+        "role": "primary",
+        "displayName": "Court Cobalt",
+        "canonical": "#2a64f0",
+        "oklch": "oklch(55.4% 0.219 263.7)",
+        "tonalRamp": [
+          "#000629",
+          "#061e5c",
+          "#123893",
+          "#2154cf",
+          "#4179f7",
+          "#71a1ff",
+          "#a3c9ff",
+          "#d5efff"
+        ]
+      },
+      "cobalt-hover": {
+        "role": "primary",
+        "displayName": "Cobalt Hover",
+        "canonical": "#1d55e0",
+        "oklch": "oklch(50.8% 0.219 263.6)",
+        "tonalRamp": [
+          "#000629",
+          "#051e5b",
+          "#123893",
+          "#2154cf",
+          "#4179f7",
+          "#71a2ff",
+          "#a3c9ff",
+          "#d5efff"
+        ]
+      },
+      "cobalt-text": {
+        "role": "primary",
+        "displayName": "Cobalt Ink",
+        "canonical": "#1d55e0",
+        "oklch": "oklch(50.8% 0.219 263.6)",
+        "tonalRamp": [
+          "#000629",
+          "#051e5b",
+          "#123893",
+          "#2154cf",
+          "#4179f7",
+          "#71a2ff",
+          "#a3c9ff",
+          "#d5efff"
+        ]
+      },
+      "cobalt-soft": {
+        "role": "primary",
+        "displayName": "Cobalt Wash",
+        "canonical": "#dbe7ff",
+        "oklch": "oklch(92.6% 0.035 264.4)",
+        "tonalRamp": [
+          "#090b10",
+          "#21252e",
+          "#3b4250",
+          "#586174",
+          "#798396",
+          "#9da5b5",
+          "#c3c9d6",
+          "#eaeff7"
+        ]
+      },
+      "deep": {
+        "role": "primary",
+        "displayName": "Deep Court",
+        "canonical": "#16357f",
+        "oklch": "oklch(35.5% 0.131 263.8)",
+        "tonalRamp": [
+          "#030a1d",
+          "#132346",
+          "#284073",
+          "#3e5ea4",
+          "#5d80c9",
+          "#87a5e0",
+          "#b3caf7",
+          "#e0efff"
+        ]
+      },
+      "on-cobalt": {
+        "role": "neutral",
+        "displayName": "On Cobalt White",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "cobalt-on-night": {
+        "role": "primary",
+        "displayName": "Sky on Night",
+        "canonical": "#6ea8ff",
+        "oklch": "oklch(72.9% 0.141 258.3)",
+        "tonalRamp": [
+          "#010a1e",
+          "#0c2448",
+          "#1d4176",
+          "#2f60a8",
+          "#5082ce",
+          "#7ea7e4",
+          "#accbfa",
+          "#dcf0ff"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Cool Paper",
+        "canonical": "#f5f7fb",
+        "oklch": "oklch(97.6% 0.006 264.5)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#242528",
+          "#404245",
+          "#5f6165",
+          "#808286",
+          "#a3a5a9",
+          "#c7c9cd",
+          "#eceef2"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "high": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "canonical": "#eaeff7",
+        "oklch": "oklch(95.1% 0.012 259.8)",
+        "tonalRamp": [
+          "#080b10",
+          "#22252b",
+          "#3e4249",
+          "#5d6168",
+          "#7e838a",
+          "#a1a5ad",
+          "#c5c9d1",
+          "#eaeff7"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#0a111e",
+        "oklch": "oklch(17.8% 0.029 262.2)",
+        "tonalRamp": [
+          "#090b0f",
+          "#21252d",
+          "#3c424d",
+          "#596271",
+          "#7a8393",
+          "#9ea5b3",
+          "#c4c9d3",
+          "#ebeff5"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Slate Muted",
+        "canonical": "#56657e",
+        "oklch": "oklch(50.4% 0.044 260.6)",
+        "tonalRamp": [
+          "#080b11",
+          "#1f2530",
+          "#384253",
+          "#546278",
+          "#75839b",
+          "#9aa6b9",
+          "#c1cad9",
+          "#e9eff9"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgba(10, 17, 30, 0.12)",
+        "oklch": "oklch(17.8% 0.029 262.2)",
+        "tonalRamp": [
+          "#090b0f",
+          "#21252d",
+          "#3c424d",
+          "#596271",
+          "#7a8393",
+          "#9ea5b3",
+          "#c4c9d3",
+          "#ebeff5"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Field Edge",
+        "canonical": "rgba(10, 17, 30, 0.32)",
+        "oklch": "oklch(17.8% 0.029 262.2)",
+        "tonalRamp": [
+          "#090b0f",
+          "#21252d",
+          "#3c424d",
+          "#596271",
+          "#7a8393",
+          "#9ea5b3",
+          "#c4c9d3",
+          "#ebeff5"
+        ]
+      },
+      "court": {
+        "role": "neutral",
+        "displayName": "Court Blue-Grey",
+        "canonical": "#b9c8e8",
+        "oklch": "oklch(83.2% 0.048 265.4)",
+        "tonalRamp": [
+          "#080b12",
+          "#1f2531",
+          "#394255",
+          "#55617a",
+          "#76829d",
+          "#9ba5bb",
+          "#c1c9da",
+          "#e9effa"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night Glass",
+        "canonical": "#0a111e",
+        "oklch": "oklch(17.8% 0.029 262.2)",
+        "tonalRamp": [
+          "#090b0f",
+          "#21252d",
+          "#3c424d",
+          "#596271",
+          "#7a8393",
+          "#9ea5b3",
+          "#c4c9d3",
+          "#ebeff5"
+        ]
+      },
+      "night-raised": {
+        "role": "neutral",
+        "displayName": "Night Glass Raised",
+        "canonical": "#141d30",
+        "oklch": "oklch(23.2% 0.039 264.2)",
+        "tonalRamp": [
+          "#080b11",
+          "#20252f",
+          "#3a4251",
+          "#576176",
+          "#788398",
+          "#9ca5b7",
+          "#c2c9d7",
+          "#eaeff8"
+        ]
+      },
+      "night-high": {
+        "role": "neutral",
+        "displayName": "Night Glass High",
+        "canonical": "#1e2a42",
+        "oklch": "oklch(28.6% 0.047 263.4)",
+        "tonalRamp": [
+          "#080b12",
+          "#1f2531",
+          "#394254",
+          "#55617a",
+          "#75839d",
+          "#9aa5bb",
+          "#c1c9da",
+          "#e9eff9"
+        ]
+      },
+      "on-night": {
+        "role": "neutral",
+        "displayName": "On Night",
+        "canonical": "#e8eef8",
+        "oklch": "oklch(94.7% 0.015 260.7)",
+        "tonalRamp": [
+          "#080b12",
+          "#21252c",
+          "#3d424a",
+          "#5c616a",
+          "#7d838c",
+          "#a0a5af",
+          "#c4c9d3",
+          "#e9eff9"
+        ]
+      },
+      "night-muted": {
+        "role": "neutral",
+        "displayName": "Night Muted",
+        "canonical": "#93a1ba",
+        "oklch": "oklch(70.6% 0.040 262.1)",
+        "tonalRamp": [
+          "#080b11",
+          "#20252f",
+          "#3a4252",
+          "#566276",
+          "#778399",
+          "#9ba6b8",
+          "#c2cad7",
+          "#eaeff8"
+        ]
+      },
+      "court-on-dark": {
+        "role": "neutral",
+        "displayName": "court-on (dark theme)",
+        "canonical": "rgba(232, 238, 248, 0.18)",
+        "oklch": "oklch(94.7% 0.015 260.7)",
+        "tonalRamp": [
+          "#080b12",
+          "#21252c",
+          "#3d424a",
+          "#5c616a",
+          "#7d838c",
+          "#a0a5af",
+          "#c4c9d3",
+          "#e9eff9"
+        ]
+      },
+      "court-on-cobalt": {
+        "role": "neutral",
+        "displayName": "Court on Cobalt",
+        "canonical": "rgba(255, 255, 255, 0.38)",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "flame-core": {
+        "role": "tertiary",
+        "displayName": "Flame Core",
+        "canonical": "#cfe0ff",
+        "oklch": "oklch(90.4% 0.046 262.5)",
+        "tonalRamp": [
+          "#080b12",
+          "#1f2531",
+          "#394254",
+          "#54627a",
+          "#75839c",
+          "#9aa6ba",
+          "#c1cada",
+          "#e9eff9"
+        ]
+      },
+      "flame-mid": {
+        "role": "tertiary",
+        "displayName": "Flame Body",
+        "canonical": "#6ea8ff",
+        "oklch": "oklch(72.9% 0.141 258.3)",
+        "tonalRamp": [
+          "#010a1e",
+          "#0c2448",
+          "#1d4176",
+          "#2f60a8",
+          "#5082ce",
+          "#7ea7e4",
+          "#accbfa",
+          "#dcf0ff"
+        ]
+      },
+      "flame-edge": {
+        "role": "tertiary",
+        "displayName": "Flame Edge",
+        "canonical": "#2a64f0",
+        "oklch": "oklch(55.4% 0.219 263.7)",
+        "tonalRamp": [
+          "#000629",
+          "#061e5c",
+          "#123893",
+          "#2154cf",
+          "#4179f7",
+          "#71a1ff",
+          "#a3c9ff",
+          "#d5efff"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Cool Paper (dark theme)",
+        "canonical": "#0a111e",
+        "oklch": "oklch(17.8% 0.029 262.2)",
+        "tonalRamp": [
+          "#090b0f",
+          "#21252d",
+          "#3c424d",
+          "#596271",
+          "#7a8393",
+          "#9ea5b3",
+          "#c4c9d3",
+          "#ebeff5"
+        ]
+      },
+      "raised-dark": {
+        "role": "neutral",
+        "displayName": "Sheet White (dark theme)",
+        "canonical": "#141d30",
+        "oklch": "oklch(23.2% 0.039 264.2)",
+        "tonalRamp": [
+          "#080b11",
+          "#20252f",
+          "#3a4251",
+          "#576176",
+          "#788398",
+          "#9ca5b7",
+          "#c2c9d7",
+          "#eaeff8"
+        ]
+      },
+      "high-dark": {
+        "role": "neutral",
+        "displayName": "Mist (dark theme)",
+        "canonical": "#1e2a42",
+        "oklch": "oklch(28.6% 0.047 263.4)",
+        "tonalRamp": [
+          "#080b12",
+          "#1f2531",
+          "#394254",
+          "#55617a",
+          "#75839d",
+          "#9aa5bb",
+          "#c1c9da",
+          "#e9eff9"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Night Ink (dark theme)",
+        "canonical": "#e8eef8",
+        "oklch": "oklch(94.7% 0.015 260.7)",
+        "tonalRamp": [
+          "#080b12",
+          "#21252c",
+          "#3d424a",
+          "#5c616a",
+          "#7d838c",
+          "#a0a5af",
+          "#c4c9d3",
+          "#e9eff9"
+        ]
+      },
+      "ink-muted-dark": {
+        "role": "neutral",
+        "displayName": "Slate Muted (dark theme)",
+        "canonical": "#93a1ba",
+        "oklch": "oklch(70.6% 0.040 262.1)",
+        "tonalRamp": [
+          "#080b11",
+          "#20252f",
+          "#3a4252",
+          "#566276",
+          "#778399",
+          "#9ba6b8",
+          "#c2cad7",
+          "#eaeff8"
+        ]
+      },
+      "line-dark": {
+        "role": "neutral",
+        "displayName": "Hairline (dark theme)",
+        "canonical": "rgba(232, 238, 248, 0.1)",
+        "oklch": "oklch(94.7% 0.015 260.7)",
+        "tonalRamp": [
+          "#080b12",
+          "#21252c",
+          "#3d424a",
+          "#5c616a",
+          "#7d838c",
+          "#a0a5af",
+          "#c4c9d3",
+          "#e9eff9"
+        ]
+      },
+      "line-strong-dark": {
+        "role": "neutral",
+        "displayName": "Field Edge (dark theme)",
+        "canonical": "rgba(232, 238, 248, 0.3)",
+        "oklch": "oklch(94.7% 0.015 260.7)",
+        "tonalRamp": [
+          "#080b12",
+          "#21252c",
+          "#3d424a",
+          "#5c616a",
+          "#7d838c",
+          "#a0a5af",
+          "#c4c9d3",
+          "#e9eff9"
+        ]
+      },
+      "cobalt-text-dark": {
+        "role": "primary",
+        "displayName": "Cobalt Ink (dark theme)",
+        "canonical": "#6ea8ff",
+        "oklch": "oklch(72.9% 0.141 258.3)",
+        "tonalRamp": [
+          "#010a1e",
+          "#0c2448",
+          "#1d4176",
+          "#2f60a8",
+          "#5082ce",
+          "#7ea7e4",
+          "#accbfa",
+          "#dcf0ff"
+        ]
+      },
+      "cobalt-soft-dark": {
+        "role": "primary",
+        "displayName": "Cobalt Wash (dark theme)",
+        "canonical": "#1c2c4f",
+        "oklch": "oklch(29.9% 0.067 264.2)",
+        "tonalRamp": [
+          "#070b15",
+          "#1c2536",
+          "#35425c",
+          "#506184",
+          "#7082a8",
+          "#96a5c4",
+          "#bec9e1",
+          "#e7effe"
+        ]
+      },
+      "court-dark": {
+        "role": "neutral",
+        "displayName": "Court Blue-Grey (dark theme)",
+        "canonical": "#2b3e63",
+        "oklch": "oklch(36.6% 0.069 262.8)",
+        "tonalRamp": [
+          "#060b15",
+          "#1c2537",
+          "#34425c",
+          "#4e6185",
+          "#6f83a8",
+          "#95a6c5",
+          "#bdcae1",
+          "#e6effe"
+        ]
+      },
+      "night-dark": {
+        "role": "neutral",
+        "displayName": "Night Glass (dark theme)",
+        "canonical": "#04080f",
+        "oklch": "oklch(13.3% 0.018 255.3)",
+        "tonalRamp": [
+          "#060b13",
+          "#1f262e",
+          "#3c434c",
+          "#5a626c",
+          "#7b838d",
+          "#9ea6b1",
+          "#c1cad5",
+          "#e7effb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "One h1 per screen and Big 3 rank numerals; 36px below 640px."
+      },
+      "display-wide": {
+        "displayName": "Display (wide)",
+        "purpose": "Same role as display from 640px up (48px)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section and card headings, reflection questions, burner names, objective titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Ledes (max 62ch, ink-muted), paragraphs, controls, button text at 600."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Metadata, hints, the Falta line, chip and tag text, table cells."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase tracked Grotesk for station marks, column heads, captions and zone headings; never a kicker above a title."
+      }
+    },
+    "shadows": [],
+    "rings": [
+      {
+        "name": "night-edge-dark",
+        "value": "0 0 0 2px var(--court-on-dark)",
+        "purpose": "Dark theme only: outlines night blocks so the glass keeps its edge. A ring, not a shadow."
+      }
+    ],
+    "focus": [
+      {
+        "name": "focus-default",
+        "value": "outline: 2px solid var(--cobalt-text); outline-offset: 2px",
+        "purpose": "Every focusable element on light or dark surfaces."
+      },
+      {
+        "name": "focus-on-night",
+        "value": "outline: 2px solid var(--cobalt-on-night); outline-offset: 2px",
+        "purpose": "Controls inside night blocks."
+      },
+      {
+        "name": "focus-field",
+        "value": "border-color: var(--cobalt); outline: none",
+        "purpose": "Text fields and textareas."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Court bar slide and flame scale."
+      },
+      {
+        "name": "court-slide",
+        "value": "left 500ms ease-out-expo",
+        "purpose": "The current-step bar slides to the next station on advance."
+      },
+      {
+        "name": "flame-scale",
+        "value": "transform 420ms ease-out-expo, opacity 260ms ease",
+        "purpose": "Flame grows or shrinks with intensity."
+      },
+      {
+        "name": "flicker",
+        "value": "2.2s ease-in-out infinite (scaleY 1 / 1.07 / 0.95)",
+        "purpose": "Gas flame tongues; disabled under prefers-reduced-motion."
+      },
+      {
+        "name": "state-colors",
+        "value": "transition-colors 150ms",
+        "purpose": "Hover and selection fills on pills, chips and stations."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stove",
+        "value": "520px",
+        "purpose": "Stove grid and inner court lines go to two columns."
+      },
+      {
+        "name": "sm",
+        "value": "640px",
+        "purpose": "Display 48px, gutter 32px, roomier card padding."
+      },
+      {
+        "name": "md",
+        "value": "768px",
+        "purpose": "Station names and inline Falta line appear."
+      },
+      {
+        "name": "lg",
+        "value": "1024px",
+        "purpose": "5:7 text/instrument split, gutter 48px."
+      }
+    ],
+    "layout": {
+      "maxWidth": "72rem",
+      "gutter": [
+        "20px",
+        "32px @640",
+        "48px @1024"
+      ],
+      "readingMeasure": "62ch"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single forward action of a step, always bottom right in the sticky bar.",
+      "html": "<button class=\"ds-btn-primary\">Avançar <svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button> <button class=\"ds-btn-primary\" disabled>Avançar <svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 28px; border: 0; border-radius: 9999px; background: var(--cobalt); color: var(--on-cobalt); font-family: var(--font-inter), Inter, system-ui, sans-serif; font-size: 1.0625rem; font-weight: 600; cursor: pointer; transition: background-color .15s; } .ds-btn-primary:hover:enabled { background: var(--cobalt-hover); } .ds-btn-primary:focus-visible { outline: 2px solid var(--cobalt-text); outline-offset: 2px; } .ds-btn-primary:disabled { background: var(--high); color: var(--ink-muted); cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Recovery and add actions: raised pill with the field-edge border.",
+      "html": "<button class=\"ds-btn-secondary\">Adicionar área</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 24px; border: 1px solid var(--line-strong); border-radius: 9999px; background: var(--raised); color: var(--ink); font-family: var(--font-inter), Inter, system-ui, sans-serif; font-size: 1.0625rem; font-weight: 600; cursor: pointer; transition: background-color .15s; } .ds-btn-secondary:hover { background: var(--high); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--cobalt-text); outline-offset: 2px; }"
+    },
+    {
+      "name": "Back Link",
+      "kind": "button",
+      "refersTo": "button-back",
+      "description": "Borderless pill naming the previous step, bottom left of the action bar.",
+      "html": "<a class=\"ds-btn-back\" href=\"#\"><svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/></svg> Fogão</a>",
+      "css": ".ds-btn-back { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px 0 12px; border-radius: 9999px; color: var(--ink-muted); text-decoration: none; font-family: var(--font-inter), Inter, system-ui, sans-serif; font-size: 1.0625rem; font-weight: 600; transition: background-color .15s, color .15s; } .ds-btn-back:hover { background: var(--high); color: var(--ink); } .ds-btn-back:focus-visible { outline: 2px solid var(--cobalt-text); outline-offset: 2px; }"
+    },
+    {
+      "name": "Criterion Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Toggle pill; selected becomes cobalt wash with a check.",
+      "html": "<span class=\"ds-chip\" tabindex=\"0\">Urgente</span> <span class=\"ds-chip ds-chip-on\" tabindex=\"0\"><svg aria-hidden=\"true\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg> Alavanca</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 9999px; color: var(--ink-muted); font-family: var(--font-space-grotesk), \"Space Grotesk\", \"Helvetica Neue\", Arial, sans-serif; font-size: .8125rem; font-weight: 600; letter-spacing: .02em; cursor: pointer; transition: background-color .15s, color .15s; } .ds-chip:hover { background: var(--high); color: var(--ink); } .ds-chip:focus-visible { outline: 2px solid var(--cobalt-text); outline-offset: 2px; } .ds-chip-on, .ds-chip-on:hover { border-color: transparent; background: var(--cobalt-soft); color: var(--cobalt-text); }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "nav",
+      "refersTo": "segmented-active",
+      "description": "Pill tabs; the active segment is ink, so it never competes with cobalt.",
+      "html": "<div class=\"ds-seg\" role=\"tablist\"><button class=\"ds-seg-btn ds-seg-on\" role=\"tab\" aria-selected=\"true\"><b>Hoje</b><small>atual · 6/10</small></button><button class=\"ds-seg-btn\" role=\"tab\" aria-selected=\"false\"><b>Fim de 2027</b><small>meta · 2/10</small></button></div>",
+      "css": ".ds-seg { display: flex; width: 100%; padding: 4px; border: 1px solid var(--line-strong); border-radius: 9999px; background: var(--raised); } .ds-seg-btn { flex: 1; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 16px; border: 0; border-radius: 9999px; background: transparent; color: var(--ink-muted); cursor: pointer; transition: background-color .15s, color .15s; } .ds-seg-btn b { font-family: var(--font-space-grotesk), \"Space Grotesk\", \"Helvetica Neue\", Arial, sans-serif; font-size: 1.0625rem; font-weight: 600; line-height: 1.2; } .ds-seg-btn small { font-family: var(--font-inter), Inter, system-ui, sans-serif; font-size: .8125rem; opacity: .8; } .ds-seg-btn:hover { background: var(--high); color: var(--ink); } .ds-seg-btn:focus-visible { outline: 2px solid var(--cobalt-text); outline-offset: 2px; } .ds-seg-on, .ds-seg-on:hover { background: var(--ink); color: var(--surface); }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Multi-line reflection field: field-edge border, 24px radius, cobalt border on focus.",
+      "html": "<textarea class=\"ds-field\" rows=\"3\" placeholder=\"Escreva com calma. Só você vai ler.\"></textarea>",
+      "css": ".ds-field { width: 100%; padding: 12px 16px; border: 1px solid var(--line-strong); border-radius: 24px; background: var(--surface); color: var(--ink); caret-color: var(--cobalt); font-family: var(--font-inter), Inter, system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.625; resize: vertical; } .ds-field::placeholder { color: var(--ink-muted); } .ds-field:focus { outline: none; border-color: var(--cobalt); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Raised sheet with a hairline border; no shadow.",
+      "html": "<article class=\"ds-card\"><h3>Qual boca deixei apagar sem perceber?</h3><p>Uma pergunta por vez, com espaço para pensar.</p></article>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 8px; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--raised); color: var(--ink); } .ds-card h3 { margin: 0; font-family: var(--font-space-grotesk), \"Space Grotesk\", \"Helvetica Neue\", Arial, sans-serif; font-size: 1.5rem; line-height: 1.875rem; font-weight: 600; letter-spacing: -.01em; } .ds-card p { margin: 0; font-family: var(--font-inter), Inter, system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.625rem; color: var(--ink-muted); }"
+    },
+    {
+      "name": "Court Steps",
+      "kind": "nav",
+      "refersTo": null,
+      "description": "Signature step nav: 2px court rule, thin cobalt for done, one 6px cobalt bar for the current station.",
+      "html": "<nav class=\"ds-court\" aria-label=\"Etapas\"><ol><li class=\"done\"><span class=\"ds-mark\">01</span><span class=\"ds-name\">Fogão</span></li><li class=\"cur\" aria-current=\"step\"><span class=\"ds-mark\">02</span><span class=\"ds-name\">Roda</span></li><li><span class=\"ds-mark\">03</span><span class=\"ds-name\">Prioridades</span></li><li><span class=\"ds-mark\">Fim</span><span class=\"ds-name\">Resumo</span></li></ol></nav>",
+      "css": ".ds-court { position: relative; border-top: 2px solid var(--court); } .ds-court ol { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 0; list-style: none; } .ds-court li { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 16px 4px 12px 10px; } .ds-court li::before { content: \"\"; position: absolute; left: 0; top: 0; width: 2px; height: 12px; background: var(--court); } .ds-court li.done::after { content: \"\"; position: absolute; left: 0; right: 0; top: -2px; height: 2px; background: var(--cobalt); } .ds-court li.done::before { background: var(--cobalt); } .ds-court li.cur::after { content: \"\"; position: absolute; left: 0; right: 0; top: -4px; height: 6px; background: var(--cobalt); transition: left .5s cubic-bezier(0.16, 1, 0.3, 1); } .ds-mark { font-family: var(--font-space-grotesk), \"Space Grotesk\", \"Helvetica Neue\", Arial, sans-serif; font-size: .8125rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--ink-muted); } .ds-court li.done .ds-mark, .ds-court li.cur .ds-mark { color: var(--cobalt-text); } .ds-name { font-family: var(--font-space-grotesk), \"Space Grotesk\", \"Helvetica Neue\", Arial, sans-serif; font-size: .8125rem; font-weight: 600; color: var(--ink-muted); } .ds-court li.cur .ds-name { color: var(--ink); }"
+    },
+    {
+      "name": "Night Block with Flame Selector",
+      "kind": "custom",
+      "refersTo": "night-block",
+      "description": "Night glass instrument panel with the flat pill flame-level selector (flex, equal-width, no wrapping).",
+      "html": "<div class=\"ds-night\"><div class=\"ds-night-head\"><span>Trabalho</span><small>2026 · Médio</small></div><div class=\"ds-flames\" role=\"radiogroup\"><span class=\"ds-flame\">Apagado</span><span class=\"ds-flame\">Baixo</span><span class=\"ds-flame ds-flame-on\">Médio</span><span class=\"ds-flame\">Alto</span></div></div>",
+      "css": ".ds-night { display: flex; flex-direction: column; gap: 16px; padding: 32px; border-radius: 24px; background: var(--night); color: var(--on-night); } .ds-night-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .ds-night-head span { font-family: var(--font-space-grotesk), \"Space Grotesk\", \"Helvetica Neue\", Arial, sans-serif; font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em; } .ds-night-head small { font-family: var(--font-space-grotesk), \"Space Grotesk\", \"Helvetica Neue\", Arial, sans-serif; font-size: .8125rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--night-muted); } .ds-flames { display: flex; width: 100%; gap: 2px; padding: 4px; border-radius: 9999px; background: var(--night-raised); } .ds-flame { flex: 1; padding: 8px 6px; border-radius: 9999px; text-align: center; white-space: nowrap; font-family: var(--font-space-grotesk), \"Space Grotesk\", \"Helvetica Neue\", Arial, sans-serif; font-size: .8125rem; font-weight: 600; color: var(--night-muted); cursor: pointer; transition: background-color .15s, color .15s; } .ds-flame:hover { background: var(--night-high); color: var(--on-night); } .ds-flame:focus-visible { outline: 2px solid var(--cobalt-on-night); outline-offset: 2px; } .ds-flame-on, .ds-flame-on:hover { background: var(--cobalt); color: var(--on-cobalt); }"
+    },
+    {
+      "name": "Confidence Scale",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "0-10 scale; 7+ selected is cobalt, below 7 is deep blue. No alert colour.",
+      "html": "<div class=\"ds-conf\"><span class=\"ds-conf-c\">0</span><span class=\"ds-conf-c\">1</span><span class=\"ds-conf-c\">2</span><span class=\"ds-conf-c\">3</span><span class=\"ds-conf-c\">4</span><span class=\"ds-conf-c sel\">5</span><span class=\"ds-conf-c\">6</span><span class=\"ds-conf-c ok\">7</span><span class=\"ds-conf-c ok\">8</span><span class=\"ds-conf-c ok\">9</span><span class=\"ds-conf-c ok\">10</span></div>",
+      "css": ".ds-conf { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; } .ds-conf-c { display: grid; place-items: center; height: 44px; border: 1px solid var(--line); border-radius: 24px; font-family: var(--font-space-grotesk), \"Space Grotesk\", \"Helvetica Neue\", Arial, sans-serif; font-size: .8125rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); cursor: pointer; transition: background-color .15s; } .ds-conf-c.ok { border-color: color-mix(in srgb, var(--cobalt) 30%, transparent); } .ds-conf-c:hover { background: color-mix(in srgb, var(--cobalt-soft) 60%, transparent); } .ds-conf-c.sel { border-color: transparent; background: var(--deep); color: var(--on-night); } .ds-conf-c.ok.sel { background: var(--cobalt); color: var(--on-cobalt); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Court Seen From Above",
+    "overview": "The app is the Périco design system from the talk deck, adapted for the web: a cool, quiet sheet with one cobalt blue and straight court lines that run off the edges of the screen. Every screen is one decision. The court line at the top shows where you are, the work happens in the middle, and the single action always sits in the same place at the bottom. Hierarchy comes from weight, case and blue, never from more sizes, more colours or lifted surfaces.\n\nDensity is calm and generous: one column of reading text up to about 62ch, with an instrument beside it on wide screens (the dark glass stove, the life wheel, a list). Surfaces are flat. Depth is a tonal step (surface, raised, high) or a full inversion into night glass. Light is the primary theme and dark follows the system preference. Both themes use the same tokens, with re-pointed values.\n\nThe memorable material is the night glass of the four-burner stove with blue gas flames. Each flame is three flat layers of the brand blue, and its intensity is its size, never a glow. The system has no shadows, no gradients and no alert colour.",
+    "keyCharacteristics": [
+      "One hue: cobalt for action, current step and selection; everything else is ink on cool grey.",
+      "Court lines as the signature: 2px thin rule, 6px net, square ends, bleeding to the viewport edge.",
+      "Four type sizes (13, 17, 24, 36/48), Space Grotesk for titles, numbers and labels, Inter for reading and controls.",
+      "Pills for every button, chip, tab and tag; generously rounded cards; fields at 8px.",
+      "Flat throughout: tonal layering and night inversion instead of elevation.",
+      "Lucide stroke icons at 2px, always paired with text."
+    ],
+    "rules": [
+      {
+        "name": "The One Blue Rule",
+        "body": "Cobalt is the only hue in the system. It marks the action, the current step and the selection. Any other emphasis is weight, size or ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Alarm Rule",
+        "body": "There is no red, amber or green. \"Needs adjustment\" is an ink fill or deep blue, and \"fine\" is cobalt. Whether something is wrong is said in words, never in an alert colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Night Glass Rule",
+        "body": "Night is a material, not a theme. Use it for the instrument and the decided focus. Text on night uses on-night and night-muted, and blue on night is always cobalt-on-night.",
+        "section": "colors"
+      },
+      {
+        "name": "The Four Sizes Rule",
+        "body": "The app uses only 13, 17, 24 and 36/48. Hierarchy comes from weight, case and blue, never from a fifth size. Drawings (the wheel and the stove) are the only exemption.",
+        "section": "typography"
+      },
+      {
+        "name": "The Grotesk Numbers Rule",
+        "body": "Every number a person reads as a value (step marks, ranks, scores, years) is set in Space Grotesk with tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Court Rule",
+        "body": "Nothing floats. If a surface needs to stand apart, step its tone or invert it to night. Never lift it.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Filled Line Rule",
+        "body": "Only the current step is a filled 6px line. Completed segments are thin cobalt, and everything else is court grey.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Pill Rule",
+        "body": "If you can press it and it has a word on it, it is a pill.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Court Line Rule",
+        "body": "Lines are straight, square-ended and either 2px or 6px, and they leave the frame. No dashed decoration and no rounded caps. The unlit burner ring is the one dashed stroke, and it reads as \"off\".",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do keep exactly one cobalt primary pill per screen, in the sticky bottom bar, and name what is missing next to it when it is disabled.",
+      "Do say state with weight, case, ink fills and the two blues (cobalt for fine, deep or ink for needs-adjusting), always with a word.",
+      "Do use only the four text sizes (13, 17, 24, 36/48) and set numbers in Space Grotesk with tabular figures.",
+      "Do draw court lines straight and square-ended at 2px or 6px, and let them run to the viewport edge.",
+      "Do use night glass for instruments and the decided focus, with cobalt-on-night for any blue on it and a 2px court-on-dark ring in dark mode.",
+      "Do give fields the field-edge border (3:1) and a cobalt border on focus, and keep the 2px cobalt-text focus outline on everything else.",
+      "Do use Lucide stroke icons at 2px, 16 to 18px, beside a word and never alone as the only label.",
+      "Do honour prefers-reduced-motion. Flicker and other loops stop, and the court bar still moves by transition only."
+    ],
+    "donts": [
+      "Don't add a second hue or any alert colour (red, amber, green), even for errors or low confidence.",
+      "Don't use box shadows, gradients, glows or blur. The flame is three flat layers, and its intensity is its size.",
+      "Don't introduce a fifth type size or a display face other than Space Grotesk.",
+      "Don't use square or slightly rounded buttons, chips or tags. Anything pressable with a word on it is a pill.",
+      "Don't fill more than one court line at 6px. The current step is the only filled line.",
+      "Don't colour body text cobalt on light surfaces. Use cobalt-text for blue words, and cobalt only for fills.",
+      "Don't replace the court-line nav with numbered dots or a card wizard with lifted panels.",
+      "Don't place a small uppercase label above a heading as a kicker. Labels head tables, zones and stations. They do not introduce titles."
+    ]
+  }
+}

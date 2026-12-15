@@ -5,7 +5,7 @@ import { CONFIDENCE_OK } from "../okr";
 export const CONFIDENCE_QUESTION =
   "De 0 a 10, quão confiante eu estou de que consigo isso mesmo num mês ruim?";
 
-/** Régua 0–10 de confiança; 0–6 em tom de alerta, 7–10 em tom de ok. */
+/** Régua 0–10 de confiança; 0–6 em azul profundo (ajustar), 7–10 em cobalt (segue). */
 export function ConfidenceScale({
   name,
   value,

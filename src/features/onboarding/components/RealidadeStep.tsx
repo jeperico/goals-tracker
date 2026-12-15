@@ -73,9 +73,7 @@ function ObjectiveGroup({ area, rank }: { area: AreaId; rank: number }) {
           {rank}
         </span>
         <div className="flex flex-col gap-0.5">
-          <span className="text-label font-medium tracking-[0.14em] text-ink-muted uppercase">
-            {AREA_META[area].label}
-          </span>
+          <span className="label text-ink-muted">{AREA_META[area].label}</span>
           <h2 className="font-display text-title leading-snug text-balance">
             {objective.title}
           </h2>
@@ -113,9 +111,7 @@ function RealityCard({
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-1">
-          <span className="text-label font-medium tracking-[0.14em] text-ink-muted uppercase">
-            KR {index + 1}
-          </span>
+          <span className="label text-ink-muted">KR {index + 1}</span>
           <h3 id={`${id}-title`} className="text-body font-medium">
             {kr.title}
           </h3>
@@ -255,7 +251,7 @@ function LowConfidencePanel({ area, kr }: { area: AreaId; kr: KeyResult }) {
                 setLowConfidenceNote(area, kr.id, e.target.value)
               }
               placeholder="Ex.: é desconfortável de propósito; aceito o risco porque…"
-              className="w-full resize-y rounded-2xl border border-line bg-raised px-4 py-3 text-label leading-relaxed placeholder:text-ink-muted/70 focus:border-cobalt focus:outline-none"
+              className="w-full resize-y rounded-lg border border-line-strong bg-raised px-4 py-3 text-body placeholder:text-ink-muted focus:border-cobalt focus:outline-none"
             />
           </div>
         )}
