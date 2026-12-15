@@ -4,12 +4,14 @@ import { Download, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { AccountMenu } from "@/features/auth/AccountMenu";
 import { PLAN_YEAR, STEPS, SUMMARY_HREF } from "../catalog";
 import { isStepComplete, isStepReachable } from "../progress";
 import type { OnboardingState } from "../schema";
-import { resetOnboarding, useOnboarding } from "../store";
+import { reloadFromCloud, resetOnboarding, useOnboarding } from "../store";
 import { DataTools } from "./DataTools";
 import { downloadText } from "./download";
+import { SyncBanner } from "./SyncStatus";
 
 /** Largura e respiro laterais compartilhados pelo cabeçalho, etapas e rodapé. */
 export const GUTTER = "px-5 sm:px-8 lg:px-12";
@@ -37,6 +39,7 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
             Metas <span className="tabular">{PLAN_YEAR}</span>
           </span>
         </Link>
+        <AccountMenu />
       </header>
 
       {snap.status === "ready" ? (
@@ -44,6 +47,8 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
       ) : (
         <div className="h-[58px] border-t-2 border-court" aria-hidden />
       )}
+
+      <SyncBanner />
 
       {children}
 
@@ -187,7 +192,56 @@ export function OnboardingGate({ children }: { children: ReactNode }) {
   if (snap.status === "corrupt") {
     return <CorruptState raw={snap.raw} error={snap.error} />;
   }
+  if (snap.status === "failed") {
+    return <LoadFailed message={snap.message} signedOut={snap.signedOut} />;
+  }
   return children;
+}
+
+function LoadFailed({
+  message,
+  signedOut,
+}: {
+  message: string;
+  signedOut: boolean;
+}) {
+  return (
+    <div
+      role="alert"
+      className="mt-14 flex max-w-xl flex-col gap-4 rounded-2xl border border-line bg-raised p-6 sm:p-8"
+    >
+      <h1 className="font-display text-title font-bold tracking-[-0.01em]">
+        {signedOut
+          ? "Sua sessão terminou"
+          : "Não consegui carregar o seu plano"}
+      </h1>
+      <p className="text-ink-muted">
+        {signedOut
+          ? "Entre de novo para continuar de onde parou."
+          : "Confira a conexão e tente de novo. Nada do que está salvo na sua conta foi perdido."}
+      </p>
+      {!signedOut && (
+        <code className="rounded-lg bg-high px-3 py-2 text-label text-ink-muted">
+          {message}
+        </code>
+      )}
+      <div>
+        <button
+          type="button"
+          onClick={() =>
+            signedOut
+              ? window.location.assign(
+                  `/entrar?next=${encodeURIComponent(window.location.pathname)}`,
+                )
+              : reloadFromCloud()
+          }
+          className="inline-flex h-12 items-center gap-2 rounded-full bg-cobalt px-6 font-semibold text-on-cobalt transition-colors hover:bg-cobalt-hover"
+        >
+          {signedOut ? "Entrar de novo" : "Tentar de novo"}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 function LoadingSkeleton() {

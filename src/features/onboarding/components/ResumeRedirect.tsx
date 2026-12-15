@@ -12,7 +12,7 @@ export function ResumeRedirect() {
   const target =
     snap.status === "ready"
       ? resumeHref(snap.state)
-      : snap.status === "corrupt"
+      : snap.status === "corrupt" || snap.status === "failed"
         ? "/onboarding/fogao"
         : null;
 

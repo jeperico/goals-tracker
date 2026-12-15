@@ -5,6 +5,7 @@ import { PLAN_YEAR } from "../catalog";
 import { type OnboardingState, parseState } from "../schema";
 import { replaceOnboarding, useOnboarding } from "../store";
 import { downloadText } from "./download";
+import { SaveStatus } from "./SyncStatus";
 
 export function exportOnboarding(state: OnboardingState) {
   downloadText(
@@ -53,7 +54,10 @@ export function DataTools() {
 
   return (
     <div className="flex flex-col gap-2 border-t border-line pt-6 text-label text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-      <p>Tudo fica salvo só neste navegador, automaticamente.</p>
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        Tudo fica salvo na sua conta, automaticamente.
+        <SaveStatus />
+      </p>
       <div className="flex items-center gap-4">
         <button
           type="button"

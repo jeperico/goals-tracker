@@ -8,6 +8,7 @@ import { STEPS, type StepId } from "../catalog";
 import { isStepReachable, resumeHref } from "../progress";
 import { useOnboardingState } from "../store";
 import { BLEED, GUTTER } from "./OnboardingShell";
+import { SaveStatus } from "./SyncStatus";
 
 interface StepPageProps {
   step: StepId;
@@ -116,6 +117,9 @@ export function StepPage({
           ) : (
             <span />
           )}
+          <div className="hidden min-w-0 flex-1 sm:block">
+            <SaveStatus />
+          </div>
           <div className="flex min-w-0 items-center gap-4">
             {!canAdvance && (
               <p
