@@ -1,80 +1,179 @@
 @import "tailwindcss";
 
+/*
+ * Design system "Périco", adaptado da palestra para a web.
+ * Um único azul (cobalt), superfícies frias, sem sombra nem degradê.
+ * Claro é o tema principal; escuro acompanha a preferência do sistema.
+ */
 :root {
-  --background: oklch(0.975 0.008 80);
-  --surface: oklch(0.995 0.004 80);
-  --foreground: oklch(0.23 0.02 50);
-  --muted: oklch(0.52 0.02 60);
-  --line: oklch(0.89 0.014 75);
-  --line-strong: oklch(0.8 0.02 70);
-  --ember: oklch(0.63 0.19 38);
-  --ember-strong: oklch(0.55 0.19 35);
-  --ember-soft: oklch(0.94 0.04 60);
-  --flame-alto: oklch(0.62 0.21 33);
-  --flame-medio: oklch(0.76 0.16 65);
-  --flame-baixo: oklch(0.66 0.13 245);
-  --flame-apagado: oklch(0.75 0.01 70);
-  --warn: oklch(0.55 0.13 70);
-  --warn-soft: oklch(0.95 0.05 85);
-  --calm: oklch(0.52 0.08 160);
+  color-scheme: light dark;
+
+  --surface: #f5f7fb;
+  --raised: #ffffff;
+  --high: #eaeff7;
+  --line: rgba(10, 17, 30, 0.12);
+  /* Extensão para a web: borda de campo com contraste de componente (3:1). */
+  --line-strong: rgba(10, 17, 30, 0.32);
+  --ink: #0a111e;
+  --ink-muted: #56657e;
+
+  --cobalt: #2a64f0;
+  --cobalt-hover: #1d55e0;
+  --on-cobalt: #ffffff;
+  --cobalt-text: #1d55e0;
+  --cobalt-soft: #dbe7ff;
+  --deep: #16357f;
+
+  --night: #0a111e;
+  --night-raised: #141d30;
+  --night-high: #1e2a42;
+  --on-night: #e8eef8;
+  --night-muted: #93a1ba;
+  /* Azul legível sobre night, igual nos dois temas. */
+  --cobalt-on-night: #6ea8ff;
+
+  --court: #b9c8e8;
+  --court-on-dark: rgba(232, 238, 248, 0.18);
+  --court-on-cobalt: rgba(255, 255, 255, 0.38);
+
+  /* Chama de gás: tons do próprio azul, do núcleo à borda. */
+  --flame-core: #cfe0ff;
+  --flame-mid: #6ea8ff;
+  --flame-edge: #2a64f0;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(0.17 0.01 50);
-    --surface: oklch(0.21 0.012 50);
-    --foreground: oklch(0.94 0.012 80);
-    --muted: oklch(0.7 0.015 70);
-    --line: oklch(0.3 0.012 55);
-    --line-strong: oklch(0.4 0.015 60);
-    --ember: oklch(0.7 0.17 45);
-    --ember-strong: oklch(0.78 0.15 50);
-    --ember-soft: oklch(0.28 0.05 45);
-    --flame-alto: oklch(0.68 0.2 35);
-    --flame-medio: oklch(0.8 0.15 70);
-    --flame-baixo: oklch(0.7 0.13 245);
-    --flame-apagado: oklch(0.45 0.01 60);
-    --warn: oklch(0.82 0.12 80);
-    --warn-soft: oklch(0.29 0.05 75);
-    --calm: oklch(0.75 0.09 160);
+    --surface: #0a111e;
+    --raised: #141d30;
+    --high: #1e2a42;
+    --line: rgba(232, 238, 248, 0.1);
+    --line-strong: rgba(232, 238, 248, 0.3);
+    --ink: #e8eef8;
+    --ink-muted: #93a1ba;
+    --cobalt-text: #6ea8ff;
+    --cobalt-soft: #1c2c4f;
+    --court: #2b3e63;
+    /* No tema escuro o vidro fica um passo abaixo da página, para não se fundir. */
+    --night: #04080f;
+  }
+}
+
+/* Display: 36px no celular, 48px a partir de 640px. */
+:root {
+  --display-size: 2.25rem;
+  --display-leading: 2.5rem;
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --display-size: 3rem;
+    --display-leading: 3.25rem;
   }
 }
 
 @theme inline {
-  --color-background: var(--background);
   --color-surface: var(--surface);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
+  --color-raised: var(--raised);
+  --color-high: var(--high);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-  --color-ember: var(--ember);
-  --color-ember-strong: var(--ember-strong);
-  --color-ember-soft: var(--ember-soft);
-  --color-flame-alto: var(--flame-alto);
-  --color-flame-medio: var(--flame-medio);
-  --color-flame-baixo: var(--flame-baixo);
-  --color-flame-apagado: var(--flame-apagado);
-  --color-warn: var(--warn);
-  --color-warn-soft: var(--warn-soft);
-  --color-calm: var(--calm);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-fraunces);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-hover: var(--cobalt-hover);
+  --color-on-cobalt: var(--on-cobalt);
+  --color-cobalt-text: var(--cobalt-text);
+  --color-cobalt-soft: var(--cobalt-soft);
+  --color-deep: var(--deep);
+  --color-night: var(--night);
+  --color-night-raised: var(--night-raised);
+  --color-night-high: var(--night-high);
+  --color-on-night: var(--on-night);
+  --color-night-muted: var(--night-muted);
+  --color-cobalt-on-night: var(--cobalt-on-night);
+  --color-court: var(--court);
+  --color-court-on-dark: var(--court-on-dark);
+  --color-court-on-cobalt: var(--court-on-cobalt);
+
+  --font-sans:
+    var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display:
+    var(--font-space-grotesk), "Helvetica Neue", Arial, sans-serif;
+
+  /*
+   * Escala de tipo: só quatro tamanhos no app (fora a roda e o fogão, que são
+   * desenhos). Hierarquia por peso, caixa e azul, não por tamanho.
+   */
+  --text-*: initial;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.125rem;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.625rem;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.875rem;
+  --text-display: var(--display-size);
+  --text-display--line-height: var(--display-leading);
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  background: var(--surface);
+  overflow-x: clip;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: var(--ember-soft);
+  background: var(--cobalt);
+  color: var(--on-cobalt);
 }
 
 :focus-visible {
-  outline: 2px solid var(--ember);
+  outline: 2px solid var(--cobalt-text);
   outline-offset: 2px;
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--cobalt);
+  accent-color: var(--cobalt);
+}
+
+* {
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+
+/* Títulos: Space Grotesk apertado. */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rótulo do sistema: caixa alta, espaçado, Space Grotesk 600. */
+.label {
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 @keyframes flicker {
@@ -83,17 +182,17 @@ body {
     transform: scaleY(1) scaleX(1);
   }
   35% {
-    transform: scaleY(1.06) scaleX(0.97);
+    transform: scaleY(1.07) scaleX(0.96);
   }
   70% {
-    transform: scaleY(0.96) scaleX(1.02);
+    transform: scaleY(0.95) scaleX(1.02);
   }
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -102,13 +201,13 @@ body {
 }
 
 .animate-flicker {
-  animation: flicker 2.4s ease-in-out infinite;
+  animation: flicker 2.2s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
 
 .animate-rise {
-  animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: rise 0.5s var(--ease-out-expo) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

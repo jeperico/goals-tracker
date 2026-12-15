@@ -19,7 +19,9 @@ export function ConfidenceScale({
 }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className={`mb-2 ${compact ? "text-xs text-muted" : "text-sm"}`}>
+      <legend
+        className={`mb-2 ${compact ? "text-label text-ink-muted" : "text-label"}`}
+      >
         {CONFIDENCE_QUESTION}
       </legend>
       <div className="grid grid-cols-11 gap-1">
@@ -30,14 +32,14 @@ export function ConfidenceScale({
             <label
               // biome-ignore lint/suspicious/noArrayIndexKey: a régua é fixa (0–10)
               key={n}
-              className={`grid cursor-pointer place-items-center rounded-xl font-medium tabular-nums transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--ember)] ${
-                compact ? "h-9 text-xs" : "h-11 text-sm"
+              className={`grid cursor-pointer place-items-center rounded-lg font-display font-semibold tabular-nums transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--cobalt-text)] ${
+                compact ? "h-9 text-label" : "h-11 text-label"
               } ${
                 selected
                   ? okZone
-                    ? "bg-calm text-white"
-                    : "bg-warn text-white"
-                  : `border ${okZone ? "border-calm/30" : "border-line"} hover:bg-ember-soft/60`
+                    ? "bg-cobalt text-on-cobalt"
+                    : "bg-deep text-on-night"
+                  : `border ${okZone ? "border-cobalt/30" : "border-line"} hover:bg-cobalt-soft/60`
               }`}
             >
               <input
@@ -54,7 +56,7 @@ export function ConfidenceScale({
         })}
       </div>
       {!compact && (
-        <div className="grid grid-cols-11 text-[0.7rem] text-muted">
+        <div className="grid grid-cols-11 text-label text-ink-muted">
           <span className="col-span-4">impossível</span>
           <span className="col-span-3 text-center">
             até {CONFIDENCE_OK - 1}: ajustar

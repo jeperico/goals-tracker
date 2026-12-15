@@ -23,7 +23,7 @@ import { useOnboardingState } from "../store";
 import { StepPage } from "./StepPage";
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-background px-3 py-2 text-sm placeholder:text-muted/60 focus:border-ember focus:outline-none";
+  "w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-label placeholder:text-ink-muted/70 focus:border-cobalt focus:outline-none";
 
 export function AreasStep() {
   const state = useOnboardingState();
@@ -34,12 +34,7 @@ export function AreasStep() {
   return (
     <StepPage
       step="areas"
-      eyebrow="Etapa 6 · Áreas"
-      title={
-        <>
-          As frentes da <em className="text-ember">sua</em> vida.
-        </>
-      }
+      title={<>As frentes da sua vida.</>}
       lede={
         <p>
           Áreas são as identidades que você quer evoluir em 2027 ("evolução como
@@ -61,7 +56,7 @@ export function AreasStep() {
           </datalist>
           {groups.map(({ group, areas }) => (
             <div key={group || "__none"} className="flex flex-col gap-2">
-              <h2 className="text-xs font-medium tracking-[0.16em] text-muted uppercase">
+              <h2 className="label text-ink-muted">
                 {group || (groups.length > 1 ? "Sem grupo" : "Áreas")}
               </h2>
               <ul className="flex flex-col gap-2">
@@ -101,13 +96,15 @@ function AddAreas() {
   const preview = parseAreaList(paste, list);
 
   return (
-    <section className="flex flex-col gap-4 rounded-3xl border border-line bg-surface p-5 sm:p-6">
+    <section className="flex flex-col gap-4 rounded-2xl border border-line bg-raised p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-xl">Adicionar áreas</h2>
+        <h2 className="font-display text-title font-semibold tracking-[-0.01em]">
+          Adicionar áreas
+        </h2>
         <div
           role="tablist"
           aria-label="Como adicionar"
-          className="flex rounded-full border border-line bg-background p-1 text-xs"
+          className="flex rounded-full border border-line bg-surface p-1 text-label"
         >
           {(
             [
@@ -123,8 +120,8 @@ function AddAreas() {
               onClick={() => setMode(value)}
               className={`rounded-full px-3 py-1.5 transition ${
                 mode === value
-                  ? "bg-foreground text-background"
-                  : "text-muted hover:text-foreground"
+                  ? "bg-ink text-surface"
+                  : "text-ink-muted hover:text-ink"
               }`}
             >
               {label}
@@ -168,19 +165,19 @@ function AddAreas() {
           <button
             type="submit"
             disabled={!name.trim() || taken}
-            className="rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background transition enabled:hover:bg-ember-strong disabled:opacity-35"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line-strong bg-raised px-5 font-semibold transition-colors enabled:hover:bg-high hover:bg-high disabled:cursor-not-allowed disabled:opacity-40"
           >
             Adicionar
           </button>
           {taken && (
-            <p className="text-xs text-warn sm:col-span-3">
+            <p className="text-label text-cobalt-text sm:col-span-3">
               Já existe uma área com esse nome.
             </p>
           )}
         </form>
       ) : (
         <div className="flex flex-col gap-2">
-          <label htmlFor={`${id}-paste`} className="text-sm text-muted">
+          <label htmlFor={`${id}-paste`} className="text-label text-ink-muted">
             Uma área por linha, no formato <code>Nome</code> ou{" "}
             <code>Nome — descrição</code>.
           </label>
@@ -195,7 +192,7 @@ function AddAreas() {
             placeholder={
               "Esporte — Evolução como atleta amador\nFinanças — Evolução como investidor\nCarreira"
             }
-            className={`${inputClass} resize-y font-mono text-xs leading-relaxed`}
+            className={`${inputClass} resize-y font-mono text-label leading-relaxed`}
           />
           <div className="flex flex-wrap items-center gap-3">
             <button
@@ -211,12 +208,12 @@ function AddAreas() {
                 setPaste("");
                 setMode("one");
               }}
-              className="rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background transition enabled:hover:bg-ember-strong disabled:opacity-35"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line-strong bg-raised px-5 font-semibold transition-colors enabled:hover:bg-high hover:bg-high disabled:cursor-not-allowed disabled:opacity-40"
             >
               Criar {preview.areas.length || ""} área(s)
             </button>
             {preview.duplicates.length > 0 && (
-              <span className="text-xs text-warn">
+              <span className="text-label text-cobalt-text">
                 Repetidas, serão ignoradas: {preview.duplicates.join(", ")}
               </span>
             )}
@@ -224,7 +221,7 @@ function AddAreas() {
         </div>
       )}
       {message && (
-        <p aria-live="polite" className="text-sm text-calm">
+        <p aria-live="polite" className="text-label text-cobalt-text">
           {message}
         </p>
       )}
@@ -271,7 +268,7 @@ function AreaRow({
   }
 
   return (
-    <li className="grid gap-2 rounded-2xl border border-line bg-surface p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_10rem_auto] sm:items-start sm:p-4">
+    <li className="grid gap-2 rounded-2xl border border-line bg-raised p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_10rem_auto] sm:items-start sm:p-4">
       <div className="flex flex-col gap-1">
         <label htmlFor={`${id}-name`} className="sr-only">
           Nome
@@ -302,12 +299,12 @@ function AreaRow({
           className={`${inputClass} font-medium`}
         />
         {duplicate && (
-          <span className="text-xs text-warn">
+          <span className="text-label text-cobalt-text">
             Já existe uma área com esse nome.
           </span>
         )}
         {empty && (
-          <span className="text-xs text-warn">
+          <span className="text-label text-cobalt-text">
             O nome não pode ficar vazio.
           </span>
         )}
@@ -343,7 +340,7 @@ function AreaRow({
           onClick={() => moveArea(area.id, -1)}
           disabled={index === 0}
           aria-label={`Subir ${area.name}`}
-          className="rounded-md px-2 py-1 text-muted hover:text-foreground disabled:opacity-25"
+          className="rounded-md px-2 py-1 text-ink-muted hover:text-ink disabled:opacity-25"
         >
           ▲
         </button>
@@ -352,14 +349,14 @@ function AreaRow({
           onClick={() => moveArea(area.id, 1)}
           disabled={index === total - 1}
           aria-label={`Descer ${area.name}`}
-          className="rounded-md px-2 py-1 text-muted hover:text-foreground disabled:opacity-25"
+          className="rounded-md px-2 py-1 text-ink-muted hover:text-ink disabled:opacity-25"
         >
           ▼
         </button>
         <button
           type="button"
           onClick={remove}
-          className="rounded-full px-3 py-1 text-xs text-muted hover:bg-warn-soft hover:text-foreground"
+          className="rounded-full px-3 py-1 text-label text-ink-muted hover:bg-cobalt-soft hover:text-ink"
         >
           Excluir
         </button>
@@ -375,10 +372,12 @@ function Big3Homes() {
   const id = useId();
 
   return (
-    <section className="flex flex-col gap-4 rounded-3xl bg-foreground p-5 text-background sm:p-6">
+    <section className="flex flex-col gap-4 rounded-3xl bg-night p-5 text-on-night sm:p-6 dark:ring-2 dark:ring-court-on-dark">
       <div className="flex flex-col gap-1">
-        <h2 className="font-display text-2xl">Onde moram os Big 3?</h2>
-        <p className="text-sm text-background/70">
+        <h2 className="font-display text-title font-semibold tracking-[-0.01em]">
+          Onde moram os Big 3?
+        </h2>
+        <p className="text-label text-night-muted">
           Cada objetivo dos Big 3 aparece, com ★, dentro da área que você
           escolher aqui.
         </p>
@@ -387,19 +386,19 @@ function Big3Homes() {
         {objectives.map((objective, index) => (
           <li
             key={objective.area}
-            className="grid gap-2 rounded-2xl bg-background/[0.06] p-4 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-center"
+            className="grid gap-2 rounded-2xl bg-white/[0.06] p-4 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-center"
           >
             <div className="flex items-baseline gap-3">
-              <span className="font-display text-3xl leading-none text-ember tabular-nums">
+              <span className="font-display text-title leading-none font-bold text-cobalt-on-night tabular-nums">
                 {index + 1}
               </span>
               <div className="flex flex-col">
-                <span className="text-xs text-background/60">
+                <span className="text-label text-night-muted">
                   {AREA_META[objective.area].label}
                 </span>
                 <label
                   htmlFor={`${id}-${objective.area}`}
-                  className="font-display text-lg leading-snug"
+                  className="font-display text-body leading-snug"
                 >
                   {objective.title}
                 </label>
@@ -412,7 +411,7 @@ function Big3Homes() {
               onChange={(e) =>
                 setBig3Area(objective.area, e.target.value || null)
               }
-              className="rounded-xl border border-background/20 bg-foreground px-3 py-2 text-sm text-background focus:border-ember focus:outline-none disabled:opacity-50"
+              className="rounded-lg border border-white/20 bg-night px-3 py-2 text-label text-on-night focus:border-cobalt focus:outline-none disabled:opacity-50"
             >
               <option value="">
                 {list.length ? "Escolha a área…" : "Crie uma área primeiro"}

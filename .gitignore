@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# impeccable: rascunhos e capturas de revisão (não versionar)
+/.impeccable/mocks/
+/.impeccable/review/
+/.impeccable/config.local.json
+/.impeccable/questions/

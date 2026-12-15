@@ -22,7 +22,7 @@ export function ResumeRedirect() {
 
   return (
     <main className="flex flex-1 items-center justify-center">
-      <p className="font-display text-lg text-muted" aria-live="polite">
+      <p className="font-display text-body text-ink-muted" aria-live="polite">
         Acendendo o fogão…
       </p>
     </main>

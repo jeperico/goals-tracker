@@ -1,18 +1,28 @@
 "use client";
 
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
 import { STEPS, type StepId } from "../catalog";
 import { isStepReachable, resumeHref } from "../progress";
 import { useOnboardingState } from "../store";
+import { BLEED, GUTTER } from "./OnboardingShell";
 
 interface StepPageProps {
   step: StepId;
-  eyebrow: string;
   title: ReactNode;
   lede: ReactNode;
-  children: ReactNode;
+  /**
+   * O instrumento da etapa (fogão, roda). Em tela larga fica à direita do
+   * texto desde o topo; no celular vem logo depois de `controls`.
+   */
+  instrument?: ReactNode;
+  /** Controles do instrumento (ex.: o ano): sob o texto, acima do instrumento. */
+  controls?: ReactNode;
+  /** Apoio ao instrumento (comparação, lista): à esquerda em tela larga, depois do instrumento no celular. */
+  notes?: ReactNode;
+  children?: ReactNode;
   /** O que falta para avançar; vazio = pode avançar. */
   missing: string[];
   nextLabel?: string;
@@ -23,9 +33,11 @@ interface StepPageProps {
 
 export function StepPage({
   step,
-  eyebrow,
   title,
   lede,
+  instrument,
+  controls,
+  notes,
   children,
   missing,
   nextLabel = "Avançar",
@@ -48,53 +60,94 @@ export function StepPage({
 
   return (
     <main className="flex flex-1 flex-col">
-      <section className="animate-rise flex max-w-2xl flex-col gap-3 pt-10 pb-8 sm:pt-14">
-        <p className="text-xs font-medium tracking-[0.18em] text-ember uppercase">
-          {eyebrow}
-        </p>
-        <h1 className="font-display text-4xl leading-[1.05] tracking-tight text-balance sm:text-5xl">
-          {title}
-        </h1>
-        <div className="text-base leading-relaxed text-pretty text-muted sm:text-lg">
-          {lede}
-        </div>
-      </section>
-
-      <div className="flex flex-1 flex-col gap-10">{children}</div>
-
-      <footer className="sticky bottom-0 mt-12 -mx-5 flex flex-col-reverse gap-3 border-t border-line bg-background/90 px-5 py-4 backdrop-blur sm:-mx-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        {previous ? (
-          <Link
-            href={previous.href}
-            className="shrink-0 self-start rounded-full px-3 py-2 text-sm whitespace-nowrap text-muted hover:text-foreground"
-          >
-            ← {previous.label}
-          </Link>
-        ) : (
-          <span />
+      {/*
+       * Celular (ordem do DOM): texto, controles, instrumento, apoio.
+       * Tela larga: texto, controles e apoio à esquerda; instrumento à direita, do topo.
+       */}
+      <div
+        className={`grid grid-cols-[minmax(0,1fr)] items-start gap-8 pt-10 sm:pt-12 ${
+          instrument
+            ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-12"
+            : ""
+        }`}
+      >
+        <section className="flex max-w-3xl flex-col gap-4 lg:col-start-1 lg:row-start-1">
+          <h1 className="font-display text-display font-bold tracking-[-0.02em] text-balance">
+            {title}
+          </h1>
+          <div className="max-w-[62ch] text-body text-pretty text-ink-muted">
+            {lede}
+          </div>
+        </section>
+        {controls && (
+          <div className="lg:col-start-1 lg:row-start-2">{controls}</div>
         )}
-        <div className="flex min-w-0 flex-col items-stretch gap-2 sm:flex-row sm:items-center">
-          {!canAdvance && (
-            <p
-              className="line-clamp-2 text-sm text-muted sm:text-right"
-              id={`${step}-missing`}
+        {instrument && (
+          <div className="lg:sticky lg:top-6 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+            {instrument}
+          </div>
+        )}
+        {notes && (
+          <div className="flex flex-col gap-8 lg:col-start-1 lg:row-start-3">
+            {notes}
+          </div>
+        )}
+      </div>
+
+      {children && (
+        <div className="mt-12 flex flex-1 flex-col gap-12">{children}</div>
+      )}
+
+      <footer
+        className={`sticky bottom-0 z-20 mt-14 ${BLEED} border-t border-line bg-surface`}
+      >
+        <div
+          className={`flex items-center justify-between gap-4 py-3 sm:py-4 ${GUTTER}`}
+        >
+          {previous ? (
+            <Link
+              href={previous.href}
+              className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full pr-4 pl-3 font-semibold text-ink-muted transition-colors hover:bg-high hover:text-ink"
             >
-              Falta: {missing.join(", ")}.
-            </p>
+              <ArrowLeft aria-hidden className="size-[18px]" strokeWidth={2} />
+              <span className="hidden sm:inline">{previous.label}</span>
+              <span className="sm:hidden">Voltar</span>
+            </Link>
+          ) : (
+            <span />
           )}
-          <button
-            type="button"
-            disabled={!canAdvance}
-            aria-describedby={canAdvance ? undefined : `${step}-missing`}
-            onClick={() => {
-              onNext?.();
-              router.push(nextHref);
-            }}
-            className="shrink-0 rounded-full bg-foreground px-6 py-3 text-sm font-medium whitespace-nowrap text-background transition enabled:hover:bg-ember-strong disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            {nextLabel} →
-          </button>
+          <div className="flex min-w-0 items-center gap-4">
+            {!canAdvance && (
+              <p
+                className="hidden line-clamp-2 text-right text-label text-ink-muted md:block"
+                id={`${step}-missing`}
+              >
+                Falta: {missing.join(", ")}.
+              </p>
+            )}
+            <button
+              type="button"
+              disabled={!canAdvance}
+              aria-describedby={canAdvance ? undefined : `${step}-missing`}
+              title={canAdvance ? undefined : `Falta: ${missing.join(", ")}.`}
+              onClick={() => {
+                onNext?.();
+                router.push(nextHref);
+              }}
+              className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-cobalt px-7 font-semibold whitespace-nowrap text-on-cobalt transition-colors enabled:hover:bg-cobalt-hover disabled:cursor-not-allowed disabled:bg-high disabled:text-ink-muted"
+            >
+              {nextLabel}
+              <ArrowRight aria-hidden className="size-[18px]" strokeWidth={2} />
+            </button>
+          </div>
         </div>
+        {!canAdvance && (
+          <p
+            className={`-mt-1 pb-3 text-label text-ink-muted md:hidden ${GUTTER}`}
+          >
+            Falta: {missing.join(", ")}.
+          </p>
+        )}
       </footer>
     </main>
   );
@@ -114,21 +167,23 @@ export function Reflection({
   onChange: (value: string) => void;
 }) {
   return (
-    <section className="flex flex-col gap-3 rounded-3xl border border-line bg-surface p-6 sm:p-8">
-      <label
-        htmlFor={id}
-        className="font-display text-2xl leading-snug tracking-tight text-balance"
-      >
-        “{question}”
-      </label>
-      {hint && <p className="text-sm text-muted">{hint}</p>}
+    <section className="grid gap-x-12 gap-y-4 rounded-2xl border border-line bg-raised p-6 sm:p-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="flex flex-col gap-2">
+        <label
+          htmlFor={id}
+          className="font-display text-title leading-[1.2] font-semibold tracking-[-0.01em] text-balance"
+        >
+          {question}
+        </label>
+        {hint && <p className="text-ink-muted">{hint}</p>}
+      </div>
       <textarea
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        rows={4}
+        rows={5}
         placeholder="Escreva com calma. Só você vai ler."
-        className="mt-1 w-full resize-y rounded-2xl border border-line bg-background px-4 py-3 text-base leading-relaxed placeholder:text-muted/70 focus:border-ember focus:outline-none"
+        className="w-full resize-y rounded-lg border border-line-strong bg-surface px-4 py-3 text-body leading-relaxed placeholder:text-ink-muted focus:border-cobalt focus:outline-none"
       />
     </section>
   );

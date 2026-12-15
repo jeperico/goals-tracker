@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowDownRight, ArrowUpRight, Equal, Info } from "lucide-react";
 import { useState } from "react";
 import {
   BURNER_META,
@@ -14,14 +15,10 @@ import {
 import { stoveMissing, stoveWarnings } from "../progress";
 import { updateOnboarding, useOnboardingState } from "../store";
 import { Burner } from "./Burner";
+import { Segmented } from "./Segmented";
 import { Reflection, StepPage } from "./StepPage";
 
 type Which = "past" | "next";
-
-const YEAR_TABS: { id: Which; year: number; caption: string }[] = [
-  { id: "past", year: PAST_YEAR, caption: "como foi" },
-  { id: "next", year: PLAN_YEAR, caption: "o que eu desejo" },
-];
 
 function setFlame(burner: BurnerId, which: Which, flame: Flame) {
   updateOnboarding((s) => ({
@@ -42,106 +39,81 @@ export function FogaoStep() {
   const pastDone = BURNERS.every((b) => burners[b].past);
   const [which, setWhich] = useState<Which>(pastDone ? "next" : "past");
   const warnings = stoveWarnings(state);
+  const count = (w: Which) => BURNERS.filter((b) => burners[b][w]).length;
 
   return (
     <StepPage
       step="fogao"
-      eyebrow="Etapa 1 · As quatro bocas"
-      title={
-        <>
-          Nenhum fogão mantém <em className="text-ember">as quatro bocas</em> no
-          máximo.
-        </>
-      }
+      title="Nenhum fogão mantém as quatro bocas no máximo."
       lede={
         <p>
           Família, amigos, saúde e trabalho disputam o mesmo gás. Marque como
           cada chama ficou em {PAST_YEAR} e como você quer que fique em{" "}
-          {PLAN_YEAR}. Para uma subir, outra provavelmente vai precisar baixar.
+          {PLAN_YEAR}. Para uma subir, outra vai precisar baixar.
         </p>
       }
       missing={stoveMissing(state)}
       nextHref="/onboarding/roda"
-    >
-      <div
-        role="tablist"
-        aria-label="Ano"
-        className="flex w-full max-w-md self-start rounded-full border border-line bg-surface p-1"
-      >
-        {YEAR_TABS.map((tab) => {
-          const active = tab.id === which;
-          const filled = BURNERS.filter((b) => burners[b][tab.id]).length;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-controls="stove-panel"
-              onClick={() => setWhich(tab.id)}
-              className={`flex flex-1 flex-col items-center rounded-full px-4 py-2 transition ${
-                active
-                  ? "bg-foreground text-background"
-                  : "text-muted hover:text-foreground"
-              }`}
+      controls={
+        <Segmented
+          label="Ano que você está marcando"
+          value={which}
+          onChange={setWhich}
+          controls="stove-panel"
+          options={[
+            {
+              value: "past",
+              title: String(PAST_YEAR),
+              caption: `como foi · ${count("past")}/4`,
+            },
+            {
+              value: "next",
+              title: String(PLAN_YEAR),
+              caption: `o que eu desejo · ${count("next")}/4`,
+            },
+          ]}
+        />
+      }
+      instrument={
+        <Stove
+          which={which}
+          onPick={(burner, flame) => {
+            setFlame(burner, which, flame);
+            const pastWillBeDone =
+              which === "past" &&
+              BURNERS.every((b) => b === burner || burners[b].past);
+            if (pastWillBeDone && !pastDone) setWhich("next");
+          }}
+        />
+      }
+      notes={
+        <>
+          <Comparison />
+          {warnings.length > 0 && (
+            <div
+              aria-live="polite"
+              className="flex gap-3 rounded-2xl bg-cobalt-soft p-5"
             >
-              <span className="font-display text-lg leading-none tabular-nums">
-                {tab.year}
-              </span>
-              <span className="text-xs opacity-80">
-                {tab.caption} · {filled}/4
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        id="stove-panel"
-        role="tabpanel"
-        className="rounded-[2rem] bg-[oklch(0.2_0.01_50)] p-4 shadow-[inset_0_1px_0_oklch(1_0_0/0.06),0_30px_60px_-30px_oklch(0.2_0.05_40/0.6)] sm:p-8"
-      >
-        <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 sm:gap-6">
-          {BURNERS.map((burner) => (
-            <BurnerCard
-              key={burner}
-              burner={burner}
-              which={which}
-              value={burners[burner][which]}
-              other={burners[burner][which === "past" ? "next" : "past"]}
-              onPick={(flame) => {
-                setFlame(burner, which, flame);
-                const pastWillBeDone =
-                  which === "past" &&
-                  BURNERS.every((b) => b === burner || burners[b].past);
-                if (pastWillBeDone && !pastDone) setWhich("next");
-              }}
-            />
-          ))}
-        </div>
-      </div>
-
-      {warnings.length > 0 && (
-        <div
-          aria-live="polite"
-          className="animate-rise flex gap-3 rounded-2xl border border-warn/40 bg-warn-soft px-5 py-4 text-sm"
-        >
-          <span aria-hidden className="text-lg leading-none">
-            ⚠
-          </span>
-          <div className="flex flex-col gap-1">
-            {warnings.map((w) => (
-              <p key={w}>{w}</p>
-            ))}
-            <p className="text-muted">
-              É só um lembrete: você pode seguir assim se fizer sentido.
-            </p>
-          </div>
-        </div>
-      )}
-
-      <Comparison />
-
+              <Info
+                aria-hidden
+                className="mt-0.5 size-5 shrink-0 text-cobalt-text"
+                strokeWidth={2}
+              />
+              <div className="flex flex-col gap-1.5">
+                {warnings.map((w) => (
+                  <p key={w} className="font-medium">
+                    {w}
+                  </p>
+                ))}
+                <p className="text-label text-ink-muted">
+                  É só um lembrete: dá para seguir assim se fizer sentido.
+                </p>
+              </div>
+            </div>
+          )}
+        </>
+      }
+    >
       <Reflection
         id="stove-reflection"
         question={`Qual boca eu deixei apagar sem perceber em ${PAST_YEAR}?`}
@@ -155,7 +127,78 @@ export function FogaoStep() {
   );
 }
 
-function BurnerCard({
+/**
+ * O vidro do fogão: as linhas de quadra dividem o tampo em quatro zonas, uma
+ * boca em cada, como uma quadra vista de cima.
+ */
+function Stove({
+  which,
+  onPick,
+  className = "",
+}: {
+  className?: string;
+  which: Which;
+  onPick: (burner: BurnerId, flame: Flame) => void;
+}) {
+  const state = useOnboardingState();
+  const burners = state.stove.burners;
+
+  return (
+    <div
+      id="stove-panel"
+      role="tabpanel"
+      aria-label={`Fogão em ${which === "past" ? PAST_YEAR : PLAN_YEAR}`}
+      className={`relative overflow-hidden rounded-3xl bg-night text-on-night dark:ring-2 dark:ring-court-on-dark ${className}`}
+    >
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 size-full"
+        preserveAspectRatio="none"
+        viewBox="0 0 100 100"
+      >
+        <rect
+          className="hidden min-[520px]:inline"
+          x="3"
+          y="3"
+          width="94"
+          height="94"
+          fill="none"
+          stroke="var(--court-on-dark)"
+          strokeWidth="2"
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          className="hidden min-[520px]:inline"
+          d="M50 0 V100"
+          stroke="var(--court-on-dark)"
+          strokeWidth="2"
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          className="hidden min-[520px]:inline"
+          d="M0 50 H100"
+          stroke="var(--court-on-dark)"
+          strokeWidth="6"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      <div className="relative grid grid-cols-1 min-[520px]:grid-cols-2">
+        {BURNERS.map((burner) => (
+          <BurnerZone
+            key={burner}
+            burner={burner}
+            which={which}
+            value={burners[burner][which]}
+            other={burners[burner][which === "past" ? "next" : "past"]}
+            onPick={(flame) => onPick(burner, flame)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function BurnerZone({
   burner,
   which,
   value,
@@ -172,30 +215,30 @@ function BurnerCard({
   const otherYear = which === "past" ? PLAN_YEAR : PAST_YEAR;
 
   return (
-    <fieldset className="flex flex-col items-center gap-4 rounded-3xl bg-[oklch(0.24_0.01_50)] px-4 pt-5 pb-4 text-[oklch(0.94_0.01_80)]">
+    <fieldset className="flex flex-col items-center gap-2 border-t-2 border-court-on-dark px-5 pt-5 pb-5 first:border-t-0 min-[520px]:border-t-0 sm:px-6">
       <legend className="sr-only">
         {label}, {which === "past" ? PAST_YEAR : PLAN_YEAR}
       </legend>
-      <div className="flex w-full items-baseline justify-between px-1">
-        <span className="font-display text-xl">{label}</span>
-        <span className="text-xs text-[oklch(0.7_0.015_70)]">
-          {other
-            ? `${otherYear}: ${FLAME_META[other].label}`
-            : `${otherYear}: —`}
+      <div className="flex w-full items-baseline justify-between gap-2">
+        <span className="font-display text-title font-semibold tracking-[-0.01em]">
+          {label}
+        </span>
+        <span className="label text-night-muted">
+          {otherYear} · {other ? FLAME_META[other].label : "—"}
         </span>
       </div>
-      <Burner flame={value} size={150} />
-      <div className="grid w-full grid-cols-4 gap-1 rounded-full bg-[oklch(0.17_0.01_50)] p-1">
+      <Burner flame={value} size={148} />
+      <div className="flex w-full gap-0.5 rounded-full bg-night-raised p-1">
         {FLAMES.map((flame) => {
           const checked = value === flame;
           return (
             <label
               key={flame}
               title={FLAME_META[flame].hint}
-              className={`relative cursor-pointer rounded-full px-1 py-2 text-center text-xs font-medium transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--ember)] ${
+              className={`flex-1 cursor-pointer rounded-full px-1.5 py-2 text-center whitespace-nowrap font-display text-label font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--cobalt-on-night)] ${
                 checked
-                  ? "bg-[oklch(0.94_0.01_80)] text-[oklch(0.2_0.01_50)]"
-                  : "text-[oklch(0.75_0.015_70)] hover:text-white"
+                  ? "bg-cobalt text-on-cobalt"
+                  : "text-night-muted hover:bg-night-high hover:text-on-night"
               }`}
             >
               <input
@@ -205,11 +248,6 @@ function BurnerCard({
                 checked={checked}
                 onChange={() => onPick(flame)}
                 className="sr-only"
-              />
-              <span
-                aria-hidden
-                className="mr-1 inline-block size-1.5 rounded-full align-middle"
-                style={{ background: `var(--flame-${flame})` }}
               />
               {FLAME_META[flame].label}
             </label>
@@ -223,63 +261,70 @@ function BurnerCard({
 function Comparison() {
   const state = useOnboardingState();
   const rows = BURNERS.map((b) => ({ id: b, ...state.stove.burners[b] }));
-  if (!rows.some((r) => r.past || r.next)) return null;
 
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-medium text-muted">
+    <table className="w-full text-left">
+      <caption className="label mb-3 text-left text-ink-muted">
         {PAST_YEAR} → {PLAN_YEAR}
-      </h2>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      </caption>
+      <thead className="sr-only">
+        <tr>
+          <th scope="col">Boca</th>
+          <th scope="col">{PAST_YEAR}</th>
+          <th scope="col">{PLAN_YEAR}</th>
+          <th scope="col">Mudança</th>
+        </tr>
+      </thead>
+      <tbody>
         {rows.map((row) => {
           const delta =
             row.past && row.next
               ? FLAME_META[row.next].level - FLAME_META[row.past].level
               : null;
+          const Icon =
+            delta === null
+              ? null
+              : delta > 0
+                ? ArrowUpRight
+                : delta < 0
+                  ? ArrowDownRight
+                  : Equal;
           return (
-            <li
-              key={row.id}
-              className="flex flex-col gap-1 rounded-2xl border border-line bg-surface px-4 py-3"
-            >
-              <span className="text-sm font-medium">
+            <tr key={row.id} className="border-t border-line">
+              <th
+                scope="row"
+                className="py-3 pr-3 font-display text-body font-semibold"
+              >
                 {BURNER_META[row.id].label}
-              </span>
-              <span className="flex items-center gap-1.5 text-sm text-muted">
-                <FlameDot flame={row.past} />
+              </th>
+              <td className="py-3 pr-2 text-ink-muted">
                 {row.past ? FLAME_META[row.past].label : "—"}
-                <span aria-hidden>→</span>
-                <FlameDot flame={row.next} />
-                <span className="text-foreground">
-                  {row.next ? FLAME_META[row.next].label : "—"}
-                </span>
-              </span>
-              {delta !== null && (
-                <span
-                  className={`text-xs ${delta > 0 ? "text-ember-strong" : delta < 0 ? "text-flame-baixo" : "text-muted"}`}
-                >
-                  {delta > 0
-                    ? "aumenta o fogo"
-                    : delta < 0
-                      ? "baixa o fogo"
-                      : "mantém"}
-                </span>
-              )}
-            </li>
+              </td>
+              <td className="py-3 pr-2 font-medium">
+                {row.next ? FLAME_META[row.next].label : "—"}
+              </td>
+              <td className="py-3 text-right">
+                {Icon && (
+                  <span
+                    className={`inline-flex items-center gap-1 text-label ${
+                      delta && delta > 0
+                        ? "font-semibold text-cobalt-text"
+                        : "text-ink-muted"
+                    }`}
+                  >
+                    <Icon aria-hidden className="size-4" strokeWidth={2} />
+                    {delta && delta > 0
+                      ? "sobe"
+                      : delta && delta < 0
+                        ? "baixa"
+                        : "mantém"}
+                  </span>
+                )}
+              </td>
+            </tr>
           );
         })}
-      </ul>
-    </section>
-  );
-}
-
-function FlameDot({ flame }: { flame: Flame | null }) {
-  return (
-    <span
-      aria-hidden
-      className="inline-block size-2 rounded-full"
-      style={{
-        background: flame ? `var(--flame-${flame})` : "var(--line-strong)",
-      }}
-    />
+      </tbody>
+    </table>
   );
 }

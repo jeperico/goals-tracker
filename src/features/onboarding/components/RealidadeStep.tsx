@@ -23,13 +23,13 @@ const STATUS_META: Record<RealityStatus, { label: string; className: string }> =
   {
     pending: {
       label: "Sem nota",
-      className: "border border-line-strong text-muted",
+      className: "border border-line-strong text-ink-muted",
     },
-    ok: { label: "✓ Realista", className: "bg-calm/15 text-calm" },
-    low: { label: "Ajustar", className: "bg-warn-soft text-warn" },
+    ok: { label: "Realista", className: "bg-cobalt text-on-cobalt" },
+    low: { label: "Ajustar", className: "bg-ink text-surface" },
     kept: {
       label: "Mantido com justificativa",
-      className: "bg-warn-soft text-warn",
+      className: "bg-cobalt-soft text-cobalt-text",
     },
   };
 
@@ -40,12 +40,7 @@ export function RealidadeStep() {
   return (
     <StepPage
       step="realidade"
-      eyebrow="Etapa 5 · Teste de realidade"
-      title={
-        <>
-          E se o mês for <em className="text-ember">ruim</em>?
-        </>
-      }
+      title={<>E se o mês for ruim?</>}
       lede={
         <p>
           Para cada KR, seja honesto: num mês ruim, cansado, sem tempo e com
@@ -74,14 +69,14 @@ function ObjectiveGroup({ area, rank }: { area: AreaId; rank: number }) {
   return (
     <section className="flex flex-col gap-4">
       <header className="flex items-baseline gap-4">
-        <span className="font-display text-4xl leading-none text-ember tabular-nums">
+        <span className="font-display text-display leading-none text-cobalt-text tabular-nums">
           {rank}
         </span>
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-medium tracking-[0.14em] text-muted uppercase">
+          <span className="text-label font-medium tracking-[0.14em] text-ink-muted uppercase">
             {AREA_META[area].label}
           </span>
-          <h2 className="font-display text-2xl leading-snug text-balance">
+          <h2 className="font-display text-title leading-snug text-balance">
             {objective.title}
           </h2>
         </div>
@@ -112,24 +107,24 @@ function RealityCard({
   return (
     <article
       aria-labelledby={`${id}-title`}
-      className={`flex flex-col gap-5 rounded-3xl border bg-surface p-5 transition-colors sm:p-6 ${
-        status === "low" ? "border-warn/50" : "border-line"
+      className={`flex flex-col gap-5 rounded-2xl border bg-raised p-5 transition-colors sm:p-6 ${
+        status === "low" ? "border-cobalt" : "border-line"
       }`}
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-medium tracking-[0.14em] text-muted uppercase">
+          <span className="text-label font-medium tracking-[0.14em] text-ink-muted uppercase">
             KR {index + 1}
           </span>
-          <h3 id={`${id}-title`} className="text-lg font-medium">
+          <h3 id={`${id}-title`} className="text-body font-medium">
             {kr.title}
           </h3>
-          <p className="text-sm text-muted first-letter:uppercase">
+          <p className="text-label text-ink-muted first-letter:uppercase">
             {metric} · até {formatDeadline(kr.deadline)}
           </p>
         </div>
         <span
-          className={`self-start rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap ${STATUS_META[status].className}`}
+          className={`self-start rounded-full px-3 py-1 text-label font-medium whitespace-nowrap ${STATUS_META[status].className}`}
         >
           {STATUS_META[status].label}
         </span>
@@ -152,19 +147,19 @@ function Evolution({ kr }: { kr: KeyResult }) {
   if (kr.firstConfidence === null) return null;
   if (kr.confidence === null) {
     return (
-      <p className="text-sm text-muted">
+      <p className="text-label text-ink-muted">
         A meta mudou. Antes a nota era {kr.firstConfidence}; dê a nota de novo.
       </p>
     );
   }
   if (kr.confidence === kr.firstConfidence) return null;
   return (
-    <p className="text-sm">
-      <span className="tabular-nums text-muted">
+    <p className="text-label">
+      <span className="tabular-nums text-ink-muted">
         {kr.firstConfidence} →{" "}
-        <strong className="text-foreground">{kr.confidence}</strong>
+        <strong className="text-ink">{kr.confidence}</strong>
       </span>{" "}
-      <span className="text-muted">depois do ajuste</span>
+      <span className="text-ink-muted">depois do ajuste</span>
     </p>
   );
 }
@@ -187,14 +182,14 @@ function LowConfidencePanel({ area, kr }: { area: AreaId; kr: KeyResult }) {
     draft.deadline !== kr.deadline;
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl bg-warn-soft/60 p-4 sm:p-5">
-      <p className="text-sm font-medium">
+    <div className="flex flex-col gap-4 rounded-2xl bg-cobalt-soft/60 p-4 sm:p-5">
+      <p className="text-label font-medium">
         Reduza a meta até ela caber num mês ruim.
       </p>
       <div
         role="tablist"
         aria-label="O que fazer com este KR"
-        className="flex w-full max-w-sm rounded-full border border-line bg-surface p-1 text-sm"
+        className="flex w-full max-w-sm rounded-full border border-line bg-raised p-1 text-label"
       >
         {(
           [
@@ -211,8 +206,8 @@ function LowConfidencePanel({ area, kr }: { area: AreaId; kr: KeyResult }) {
             onClick={() => setMode(value)}
             className={`flex-1 rounded-full px-3 py-1.5 transition ${
               mode === value
-                ? "bg-foreground text-background"
-                : "text-muted hover:text-foreground"
+                ? "bg-ink text-surface"
+                : "text-ink-muted hover:bg-high hover:text-ink"
             }`}
           >
             {label}
@@ -234,11 +229,11 @@ function LowConfidencePanel({ area, kr }: { area: AreaId; kr: KeyResult }) {
                 type="button"
                 disabled={!changed || draftIssues.length > 0}
                 onClick={() => editKeyResult(area, kr.id, draft)}
-                className="rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition enabled:hover:bg-ember-strong disabled:cursor-not-allowed disabled:opacity-35"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-cobalt px-6 font-semibold text-on-cobalt transition-colors enabled:hover:bg-cobalt-hover disabled:cursor-not-allowed disabled:bg-high disabled:text-ink-muted"
               >
                 Salvar ajuste e dar nova nota
               </button>
-              <span className="text-xs text-muted">
+              <span className="text-label text-ink-muted">
                 {!changed
                   ? "Mude o alvo, o prazo ou o texto para salvar."
                   : draftIssues.length
@@ -249,7 +244,7 @@ function LowConfidencePanel({ area, kr }: { area: AreaId; kr: KeyResult }) {
           </div>
         ) : (
           <div className="flex flex-col gap-2">
-            <label htmlFor={`${id}-note`} className="text-sm">
+            <label htmlFor={`${id}-note`} className="text-label">
               Por que manter este KR mesmo com nota baixa?
             </label>
             <textarea
@@ -260,7 +255,7 @@ function LowConfidencePanel({ area, kr }: { area: AreaId; kr: KeyResult }) {
                 setLowConfidenceNote(area, kr.id, e.target.value)
               }
               placeholder="Ex.: é desconfortável de propósito; aceito o risco porque…"
-              className="w-full resize-y rounded-2xl border border-line bg-surface px-4 py-3 text-sm leading-relaxed placeholder:text-muted/60 focus:border-ember focus:outline-none"
+              className="w-full resize-y rounded-2xl border border-line bg-raised px-4 py-3 text-label leading-relaxed placeholder:text-ink-muted/70 focus:border-cobalt focus:outline-none"
             />
           </div>
         )}

@@ -19,6 +19,13 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  GripVertical,
+  Info,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   AREA_META,
@@ -38,21 +45,24 @@ import { StepPage } from "./StepPage";
 
 const ZONE_STYLE: Record<
   ZoneId,
-  { bar: string; tag: string; caption: string }
+  { dot: string; number: string; tag: string; caption: string }
 > = {
   foco: {
-    bar: "bg-ember",
-    tag: "bg-ember text-white",
+    dot: "bg-cobalt",
+    number: "text-cobalt-text",
+    tag: "bg-cobalt text-on-cobalt",
     caption: "Onde vai a maior parte da sua energia.",
   },
   manutencao: {
-    bar: "bg-flame-medio",
-    tag: "bg-ember-soft text-ember-strong",
+    dot: "bg-cobalt-soft ring-1 ring-cobalt",
+    number: "text-ink",
+    tag: "bg-cobalt-soft text-cobalt-text",
     caption: "Continua aceso, sem ser prioridade.",
   },
   baixo: {
-    bar: "bg-flame-baixo",
-    tag: "bg-flame-baixo/15 text-flame-baixo",
+    dot: "bg-court",
+    number: "text-ink-muted",
+    tag: "border border-line-strong text-ink-muted",
     caption: "Você aceita deixar um pouco de lado em 2027.",
   },
 };
@@ -132,13 +142,7 @@ export function PrioridadesStep() {
   return (
     <StepPage
       step="prioridades"
-      eyebrow="Etapa 3 · Prioridades"
-      title={
-        <>
-          Escolher o foco é escolher{" "}
-          <em className="text-ember">o que fica para depois</em>.
-        </>
-      }
+      title="Escolher o foco é escolher o que fica para depois."
       lede={
         <p>
           Arraste as dez áreas da mais para a menos prioritária. As três
@@ -163,7 +167,7 @@ export function PrioridadesStep() {
     >
       <CriteriaLegend />
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -223,11 +227,13 @@ export function PrioridadesStep() {
 
 function CriteriaLegend() {
   return (
-    <dl className="grid gap-3 rounded-3xl border border-line bg-surface p-5 sm:grid-cols-2 lg:grid-cols-4">
+    <dl className="grid gap-x-8 gap-y-4 border-y border-line py-5 sm:grid-cols-2 lg:grid-cols-4">
       {CRITERIA.map((c) => (
         <div key={c} className="flex flex-col gap-1">
-          <dt className="text-sm font-medium">{CRITERION_META[c].label}</dt>
-          <dd className="text-sm leading-snug text-muted">
+          <dt className="font-display text-body font-semibold">
+            {CRITERION_META[c].label}
+          </dt>
+          <dd className="leading-snug text-ink-muted">
             {CRITERION_META[c].question}
           </dd>
         </div>
@@ -290,16 +296,14 @@ function PriorityItem({
       className={`relative ${zoneStarts && index > 0 ? "mt-4" : ""} ${isDragging ? "z-10" : ""}`}
     >
       <div
-        className={`flex overflow-hidden rounded-2xl border bg-surface transition-shadow ${
+        className={`flex rounded-2xl border bg-raised transition-colors ${
           isDragging
-            ? "border-ember shadow-[0_20px_40px_-20px_oklch(0.3_0.1_40/0.5)]"
-            : "border-line"
+            ? "border-cobalt outline-2 outline-offset-2 outline-cobalt"
+            : zone === "foco"
+              ? "border-cobalt/40"
+              : "border-line"
         }`}
       >
-        <span
-          aria-hidden
-          className={`w-1.5 shrink-0 transition-colors ${ZONE_STYLE[zone].bar}`}
-        />
         <div className="flex min-w-0 flex-1 flex-col gap-3 p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
@@ -308,35 +312,22 @@ function PriorityItem({
               {...attributes}
               {...listeners}
               aria-label={`Arrastar ${meta.label}`}
-              className="grid h-10 w-7 shrink-0 cursor-grab touch-none place-items-center rounded-lg text-muted hover:bg-ember-soft/60 hover:text-foreground active:cursor-grabbing"
+              className="grid h-11 w-8 shrink-0 cursor-grab touch-none place-items-center rounded-lg text-ink-muted transition-colors hover:bg-high hover:text-ink active:cursor-grabbing"
             >
-              <svg
-                width="10"
-                height="16"
-                viewBox="0 0 10 16"
-                aria-hidden="true"
-              >
-                {[2, 8, 14].flatMap((y) =>
-                  [2, 8].map((x) => (
-                    <circle
-                      key={`${x}-${y}`}
-                      cx={x}
-                      cy={y}
-                      r={1.5}
-                      fill="currentColor"
-                    />
-                  )),
-                )}
-              </svg>
+              <GripVertical aria-hidden className="size-5" strokeWidth={2} />
             </button>
-            <span className="w-8 shrink-0 font-display text-3xl leading-none tabular-nums">
+            <span
+              className={`w-9 shrink-0 font-display text-title leading-none font-bold tracking-[-0.03em] tabular ${ZONE_STYLE[zone].number}`}
+            >
               {index + 1}
             </span>
             <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="truncate font-medium">{meta.label}</span>
-              <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted tabular-nums">
+              <span className="truncate font-display text-body font-semibold">
+                {meta.label}
+              </span>
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-label text-ink-muted tabular">
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[0.7rem] font-medium ${ZONE_STYLE[zone].tag}`}
+                  className={`rounded-full px-2.5 py-0.5 font-display text-label font-semibold tracking-[0.02em] ${ZONE_STYLE[zone].tag}`}
                 >
                   {zoneMeta?.label}
                 </span>
@@ -345,7 +336,7 @@ function PriorityItem({
                   {gap !== 0 && (
                     <span
                       className={
-                        gap > 0 ? "text-ember-strong" : "text-flame-baixo"
+                        gap > 0 ? "text-cobalt-text" : "text-ink-muted"
                       }
                     >
                       {" "}
@@ -364,10 +355,10 @@ function PriorityItem({
                 <label
                   key={c}
                   title={CRITERION_META[c].question}
-                  className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--ember)] ${
+                  className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1.5 font-display text-label font-semibold tracking-[0.02em] transition-colors select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--cobalt-text)] ${
                     flags[c]
-                      ? "border-foreground bg-foreground text-background"
-                      : "border-line-strong text-muted hover:border-foreground hover:text-foreground"
+                      ? "border-transparent bg-cobalt-soft text-cobalt-text"
+                      : "border-line-strong text-ink-muted hover:bg-high hover:text-ink"
                   }`}
                 >
                   <input
@@ -376,6 +367,9 @@ function PriorityItem({
                     onChange={() => toggleFlag(area, c)}
                     className="sr-only"
                   />
+                  {flags[c] && (
+                    <Check aria-hidden className="size-3.5" strokeWidth={2.5} />
+                  )}
                   {CRITERION_META[c].label}
                 </label>
               ))}
@@ -386,25 +380,32 @@ function PriorityItem({
                 onClick={() => onMove(-1)}
                 disabled={isFirst}
                 aria-label={`Subir ${meta.label}`}
-                className="rounded-md px-1.5 text-muted hover:text-foreground disabled:opacity-25"
+                className="grid size-8 place-items-center rounded-lg text-ink-muted transition-colors hover:bg-high hover:text-ink disabled:pointer-events-none disabled:opacity-30"
               >
-                ▲
+                <ChevronUp aria-hidden className="size-5" strokeWidth={2} />
               </button>
               <button
                 type="button"
                 onClick={() => onMove(1)}
                 disabled={isLast}
                 aria-label={`Descer ${meta.label}`}
-                className="rounded-md px-1.5 text-muted hover:text-foreground disabled:opacity-25"
+                className="grid size-8 place-items-center rounded-lg text-ink-muted transition-colors hover:bg-high hover:text-ink disabled:pointer-events-none disabled:opacity-30"
               >
-                ▼
+                <ChevronDown aria-hidden className="size-5" strokeWidth={2} />
               </button>
             </div>
           </div>
         </div>
       </div>
       {nudge && !isDragging && (
-        <p className="mt-1 ml-4 text-xs text-warn">{nudge}</p>
+        <p className="mt-2 ml-4 flex items-start gap-2 text-label text-cobalt-text">
+          <Info
+            aria-hidden
+            className="mt-0.5 size-4 shrink-0"
+            strokeWidth={2}
+          />
+          {nudge}
+        </p>
       )}
     </li>
   );
@@ -412,23 +413,28 @@ function PriorityItem({
 
 function ZoneSummary({ order }: { order: AreaId[] }) {
   return (
-    <aside className="flex flex-col gap-4 rounded-3xl border border-line bg-surface p-5 lg:sticky lg:top-6">
+    <aside className="flex flex-col divide-y divide-line rounded-2xl border border-line bg-raised lg:sticky lg:top-6">
       {ZONES.map((zone) => (
-        <section key={zone.id} className="flex flex-col gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-medium">
+        <section key={zone.id} className="flex flex-col gap-2 p-5">
+          <h2 className="label flex items-center gap-2 text-ink">
             <span
               aria-hidden
-              className={`size-2 rounded-full ${ZONE_STYLE[zone.id].bar}`}
+              className={`size-2.5 rounded-sm ${ZONE_STYLE[zone.id].dot}`}
             />
             {zone.label}
-            <span className="text-xs font-normal text-muted">
+            <span className="ml-auto text-ink-muted tabular">
               {zone.from + 1}–{zone.to}
             </span>
           </h2>
-          <p className="text-xs text-muted">{ZONE_STYLE[zone.id].caption}</p>
-          <ul className="flex flex-col gap-1 text-sm">
+          <p className="text-label text-ink-muted">
+            {ZONE_STYLE[zone.id].caption}
+          </p>
+          <ul className="flex flex-col gap-1 text-label">
             {order.slice(zone.from, zone.to).map((area) => (
-              <li key={area} className="truncate">
+              <li
+                key={area}
+                className={`truncate ${zone.id === "foco" ? "font-display text-body font-semibold" : ""}`}
+              >
                 {AREA_META[area].label}
               </li>
             ))}

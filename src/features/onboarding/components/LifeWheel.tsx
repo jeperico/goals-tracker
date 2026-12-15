@@ -12,7 +12,9 @@ type Scores = Record<
 const RING = 15;
 const R = RING * SCORE_MAX;
 const SLICE = 360 / AREAS.length;
-const LABEL_R = R + 20;
+const LABEL_R = R + 22;
+const PAD_X = 104;
+const PAD_Y = 46;
 
 function polar(radius: number, deg: number) {
   const rad = ((deg - 90) * Math.PI) / 180;
@@ -48,6 +50,11 @@ interface LifeWheelProps {
   className?: string;
 }
 
+/**
+ * Roda da Vida: 10 fatias, 10 anéis. Hoje é a fatia cheia em cobalt; a meta
+ * de 2027 é a linha de tinta; a distância entre as duas aparece como uma faixa
+ * azul suave (o gap), e uma queda aceita aparece hachurada.
+ */
 export function LifeWheel({
   scores,
   layer,
@@ -117,10 +124,12 @@ export function LifeWheel({
     onChange(area, layer, Math.max(0, Math.min(SCORE_MAX, next)));
   }
 
+  const editingDesired = layer === "desired" && !readOnly;
+
   return (
     <svg
       ref={svgRef}
-      viewBox={`${-R - 88} ${-R - 36} ${(R + 88) * 2} ${(R + 36) * 2}`}
+      viewBox={`${-R - PAD_X} ${-R - PAD_Y} ${(R + PAD_X) * 2} ${(R + PAD_Y) * 2}`}
       className={`touch-none select-none ${readOnly ? "" : "cursor-crosshair"} ${className ?? ""}`}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -133,7 +142,7 @@ export function LifeWheel({
       <title>Roda da Vida</title>
       <defs>
         <pattern
-          id="wheel-hatch"
+          id="wheel-drop"
           width="5"
           height="5"
           patternUnits="userSpaceOnUse"
@@ -144,74 +153,66 @@ export function LifeWheel({
             y1="0"
             x2="0"
             y2="5"
-            stroke="var(--foreground)"
+            stroke="var(--ink-muted)"
             strokeWidth="1.2"
-            strokeOpacity="0.22"
           />
         </pattern>
-        <radialGradient
-          id="wheel-ember"
-          r="1"
-          cx="0"
-          cy="0"
-          gradientUnits="userSpaceOnUse"
-          gradientTransform={`scale(${R})`}
-        >
-          <stop offset="0%" stopColor="var(--ember-strong)" />
-          <stop offset="100%" stopColor="var(--ember)" />
-        </radialGradient>
       </defs>
 
-      {/* fundo */}
-      <circle r={R} fill="var(--surface)" />
+      <circle r={R} fill="var(--raised)" />
 
       {AREAS.map((area, i) => {
         const a0 = i * SLICE;
         const a1 = a0 + SLICE;
         const { current, desired } = scores[area];
         const isHi = highlighted === area;
+        const gapUp = current !== null && desired !== null && desired > current;
+        const gapDown =
+          current !== null && desired !== null && desired < current;
         return (
           <g key={area}>
-            {isHi && (
-              <path d={sectorPath(0, R, a0, a1)} fill="var(--ember-soft)" />
-            )}
-            {desired !== null && desired > 0 && (
+            {isHi && <path d={sectorPath(0, R, a0, a1)} fill="var(--high)" />}
+            {gapUp && (
               <path
-                d={sectorPath(0, desired * RING, a0, a1)}
-                fill="url(#wheel-hatch)"
+                d={sectorPath(current * RING, desired * RING, a0, a1)}
+                fill="var(--cobalt-soft)"
               />
             )}
             {current !== null && current > 0 && (
               <path
-                d={sectorPath(0, current * RING, a0 + 0.6, a1 - 0.6)}
-                fill="url(#wheel-ember)"
-                opacity={layer === "desired" && !readOnly ? 0.55 : 0.92}
-                style={{ transition: "d 180ms ease-out" }}
+                d={sectorPath(0, current * RING, a0, a1)}
+                fill="var(--cobalt)"
+                style={{ transition: "d 200ms cubic-bezier(0.16, 1, 0.3, 1)" }}
+              />
+            )}
+            {gapDown && (
+              <path
+                d={sectorPath(desired * RING, current * RING, a0, a1)}
+                fill="url(#wheel-drop)"
               />
             )}
             {desired !== null && (
               <path
-                d={arcPath(Math.max(desired * RING, 1.5), a0 + 1.5, a1 - 1.5)}
+                d={arcPath(Math.max(desired * RING, 1.5), a0, a1)}
                 fill="none"
-                stroke="var(--foreground)"
-                strokeWidth={layer === "desired" && !readOnly ? 3.5 : 2.5}
-                strokeLinecap="round"
-                style={{ transition: "d 180ms ease-out" }}
+                stroke="var(--ink)"
+                strokeWidth={editingDesired ? 4 : 3}
+                style={{ transition: "d 200ms cubic-bezier(0.16, 1, 0.3, 1)" }}
               />
             )}
           </g>
         );
       })}
 
-      {/* anéis e raios */}
+      {/* anéis (linhas de quadra) */}
       {Array.from({ length: SCORE_MAX }, (_, k) => (k + 1) * RING).map((r) => (
         <circle
           key={r}
           r={r}
           fill="none"
-          stroke="var(--line-strong)"
-          strokeOpacity={r === R ? 1 : r === R / 2 ? 0.7 : 0.35}
-          strokeWidth={r === R ? 1.2 : 0.7}
+          stroke="var(--court)"
+          strokeWidth={r === R ? 2 : r === R / 2 ? 1.4 : 0.6}
+          opacity={r === R || r === R / 2 ? 1 : 0.8}
           pointerEvents="none"
         />
       ))}
@@ -224,8 +225,23 @@ export function LifeWheel({
             y1={0}
             x2={p.x}
             y2={p.y}
-            stroke="var(--line-strong)"
-            strokeWidth={0.8}
+            stroke="var(--raised)"
+            strokeWidth={1.6}
+            pointerEvents="none"
+          />
+        );
+      })}
+      {AREAS.map((area, i) => {
+        const p = polar(R, i * SLICE);
+        return (
+          <line
+            key={area}
+            x1={0}
+            y1={0}
+            x2={p.x}
+            y2={p.y}
+            stroke="var(--court)"
+            strokeWidth={0.6}
             pointerEvents="none"
           />
         );
@@ -235,10 +251,12 @@ export function LifeWheel({
       {[5, 10].map((n) => (
         <text
           key={n}
-          x={2}
+          x={3}
           y={-n * RING + 10}
           fontSize={8}
-          fill="var(--muted)"
+          fontFamily="var(--font-display)"
+          fontWeight={600}
+          fill="var(--ink-muted)"
           pointerEvents="none"
         >
           {n}
@@ -254,7 +272,7 @@ export function LifeWheel({
               key={area}
               tabIndex={0}
               role="slider"
-              aria-label={`${AREA_META[area].label}, nota ${layer === "current" ? "atual" : "desejada"}`}
+              aria-label={`${AREA_META[area].label}, nota ${layer === "current" ? "de hoje" : "desejada"}`}
               aria-valuemin={0}
               aria-valuemax={SCORE_MAX}
               aria-valuenow={value ?? undefined}
@@ -269,36 +287,84 @@ export function LifeWheel({
               <path
                 d={sectorPath(0, R, i * SLICE, (i + 1) * SLICE)}
                 fill="transparent"
-                stroke={focused === area ? "var(--ember)" : "none"}
-                strokeWidth={2}
+                stroke={focused === area ? "var(--cobalt-text)" : "none"}
+                strokeWidth={2.5}
               />
             </g>
           );
         })}
 
-      {/* rótulos */}
+      {/* rótulos: nome e notas */}
       {AREAS.map((area, i) => {
         const p = polar(LABEL_R, i * SLICE + SLICE / 2);
         const anchor =
           Math.abs(p.x) < 12 ? "middle" : p.x > 0 ? "start" : "end";
         const isHi = highlighted === area;
+        const { current, desired } = scores[area];
+        const values =
+          current === null && desired === null
+            ? "–"
+            : `${current ?? "–"} → ${desired ?? "–"}`;
         return (
           <text
             key={area}
             x={p.x}
-            y={p.y}
+            y={p.y - 4}
             textAnchor={anchor}
-            dominantBaseline="middle"
-            fontSize={11.5}
-            fontWeight={isHi ? 600 : 450}
-            fill={isHi ? "var(--foreground)" : "var(--muted)"}
+            fontFamily="var(--font-display)"
             pointerEvents="none"
             aria-hidden
           >
-            {AREA_META[area].short}
+            <tspan
+              fontSize={11.5}
+              fontWeight={isHi ? 700 : 600}
+              fill={isHi ? "var(--ink)" : "var(--ink-muted)"}
+            >
+              {AREA_META[area].short}
+            </tspan>
+            <tspan
+              x={p.x}
+              dy={13}
+              fontSize={10.5}
+              fontWeight={600}
+              fill="var(--cobalt-text)"
+              style={{ fontVariantNumeric: "tabular-nums" }}
+            >
+              {values}
+            </tspan>
           </text>
         );
       })}
     </svg>
+  );
+}
+
+/** Legenda da roda (hoje, meta, gap, queda aceita). */
+export function WheelLegend() {
+  return (
+    <ul className="flex flex-wrap gap-x-5 gap-y-2 text-label text-ink-muted">
+      <li className="flex items-center gap-2">
+        <span aria-hidden className="size-3 bg-cobalt" />
+        Hoje
+      </li>
+      <li className="flex items-center gap-2">
+        <span aria-hidden className="h-[3px] w-4 bg-ink" />
+        Meta de 2027
+      </li>
+      <li className="flex items-center gap-2">
+        <span aria-hidden className="size-3 bg-cobalt-soft ring-1 ring-court" />
+        Gap até a meta
+      </li>
+      <li className="flex items-center gap-2">
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
+          <path
+            d="M0 12 L12 0 M-3 9 L9 -3 M3 15 L15 3"
+            stroke="var(--ink-muted)"
+            strokeWidth="1.5"
+          />
+        </svg>
+        Queda aceita
+      </li>
+    </ul>
   );
 }

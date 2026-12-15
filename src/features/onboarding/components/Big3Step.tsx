@@ -21,6 +21,7 @@ import {
 import { MAX_KRS } from "../schema";
 import { updateOnboarding, useOnboardingState } from "../store";
 import { KrEditor } from "./KrEditor";
+import { DoneMark } from "./marks";
 import { StepPage } from "./StepPage";
 
 export function Big3Step() {
@@ -36,13 +37,7 @@ export function Big3Step() {
   return (
     <StepPage
       step="big3"
-      eyebrow="Etapa 4 · Big 3"
-      title={
-        <>
-          Para cada foco, <em className="text-ember">um resultado</em> que você
-          consiga provar.
-        </>
-      }
+      title={<>Para cada foco, um resultado que você consiga provar.</>}
       lede={
         <p>
           Cada foco vira um OKR: um <strong>objetivo</strong> (aonde você quer
@@ -74,7 +69,7 @@ function ObjectiveBlock({ area, rank }: { area: AreaId; rank: number }) {
   const marked = CRITERIA.filter((c) => flags[c]);
 
   if (!objective) {
-    return <div className="h-64 animate-pulse rounded-3xl bg-line/50" />;
+    return <div className="h-64 animate-pulse rounded-2xl bg-high" />;
   }
 
   const issues = objectiveIssues(objective);
@@ -83,18 +78,18 @@ function ObjectiveBlock({ area, rank }: { area: AreaId; rank: number }) {
   return (
     <section
       aria-labelledby={`${id}-area`}
-      className="animate-rise overflow-hidden rounded-3xl border border-line bg-surface"
+      className="overflow-hidden rounded-2xl border border-line bg-raised"
     >
       <header className="flex flex-col gap-3 border-b border-line px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-8">
         <div className="flex items-baseline gap-4">
-          <span className="font-display text-5xl leading-none text-ember tabular-nums">
+          <span className="font-display text-display leading-none text-cobalt-text tabular-nums">
             {rank}
           </span>
           <div className="flex flex-col gap-1">
-            <h2 id={`${id}-area`} className="font-display text-2xl">
+            <h2 id={`${id}-area`} className="font-display text-title">
               {AREA_META[area].label}
             </h2>
-            <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
+            <p className="flex flex-wrap gap-x-3 gap-y-1 text-label text-ink-muted">
               <span className="tabular-nums">
                 Roda: {current ?? "–"} → {desired ?? "–"}
               </span>
@@ -106,16 +101,18 @@ function ObjectiveBlock({ area, rank }: { area: AreaId; rank: number }) {
             </p>
           </div>
         </div>
-        <span
-          className={`text-xs ${issues.length ? "text-muted" : "text-calm"}`}
-        >
-          {issues.length ? `Falta: ${issues.join(", ")}` : "✓ OKR completo"}
+        <span className="text-label text-ink-muted">
+          {issues.length ? (
+            `Falta: ${issues.join(", ")}`
+          ) : (
+            <DoneMark>OKR completo</DoneMark>
+          )}
         </span>
       </header>
 
       <div className="flex flex-col gap-6 px-5 py-6 sm:px-8">
         <div className="flex flex-col gap-2">
-          <label htmlFor={`${id}-objective`} className="text-sm font-medium">
+          <label htmlFor={`${id}-objective`} className="text-label font-medium">
             Objetivo
           </label>
           <textarea
@@ -124,9 +121,9 @@ function ObjectiveBlock({ area, rank }: { area: AreaId; rank: number }) {
             value={objective.title}
             onChange={(e) => setObjectiveTitle(area, e.target.value)}
             placeholder={`Aonde você quer chegar em ${PLAN_YEAR}? Ex.: Ter energia para viver o ano inteiro`}
-            className="w-full resize-none rounded-2xl border border-line bg-background px-4 py-3 font-display text-xl leading-snug placeholder:font-sans placeholder:text-base placeholder:text-muted/60 focus:border-ember focus:outline-none"
+            className="w-full resize-none rounded-lg border border-line-strong bg-surface px-4 py-3 [field-sizing:content] font-display text-title leading-snug placeholder:font-sans placeholder:text-body placeholder:text-ink-muted/70 focus:border-cobalt focus:outline-none"
           />
-          <p className="text-xs text-muted">
+          <p className="text-label text-ink-muted">
             Uma frase qualitativa e inspiradora, sem números. Os números ficam
             nos KRs.
           </p>
@@ -150,7 +147,7 @@ function ObjectiveBlock({ area, rank }: { area: AreaId; rank: number }) {
             type="button"
             onClick={() => addKeyResult(area)}
             disabled={!canAdd}
-            className="self-start rounded-full border border-dashed border-line-strong px-4 py-2 text-sm text-muted transition hover:border-ember hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+            className="self-start rounded-full border border-dashed border-line-strong px-4 py-2 text-label text-ink-muted transition hover:border-cobalt hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
             + Adicionar KR ({objective.keyResults.length}/{MAX_KRS})
           </button>
@@ -164,7 +161,7 @@ function OrphanNotice({ areas }: { areas: AreaId[] }) {
   return (
     <div
       aria-live="polite"
-      className="flex flex-col gap-3 rounded-2xl border border-warn/40 bg-warn-soft px-5 py-4 text-sm"
+      className="flex flex-col gap-3 rounded-2xl border border-cobalt/30 bg-cobalt-soft px-5 py-4 text-label"
     >
       {areas.map((area) => (
         <div
@@ -178,7 +175,7 @@ function OrphanNotice({ areas }: { areas: AreaId[] }) {
           <div className="flex gap-2">
             <Link
               href="/onboarding/prioridades"
-              className="rounded-full border border-line-strong px-3 py-1.5 text-xs hover:bg-surface"
+              className="rounded-full border border-line-strong px-3 py-1.5 text-label hover:bg-raised"
             >
               Voltar às Prioridades
             </Link>
@@ -193,7 +190,7 @@ function OrphanNotice({ areas }: { areas: AreaId[] }) {
                   discardObjective(area);
                 }
               }}
-              className="rounded-full bg-foreground px-3 py-1.5 text-xs text-background"
+              className="inline-flex h-9 items-center rounded-full border border-line-strong bg-raised px-4 text-label font-semibold transition-colors hover:bg-high"
             >
               Descartar
             </button>

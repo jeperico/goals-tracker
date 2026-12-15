@@ -49,10 +49,10 @@ export function DataTools() {
   }
 
   const linkClass =
-    "underline decoration-line-strong underline-offset-4 hover:text-foreground hover:decoration-ember disabled:opacity-40";
+    "underline decoration-line-strong underline-offset-4 hover:text-ink hover:decoration-cobalt disabled:opacity-40";
 
   return (
-    <div className="flex flex-col gap-2 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-2 border-t border-line pt-6 text-label text-ink-muted sm:flex-row sm:items-center sm:justify-between">
       <p>Tudo fica salvo só neste navegador, automaticamente.</p>
       <div className="flex items-center gap-4">
         <button
@@ -86,7 +86,7 @@ export function DataTools() {
       {message && (
         <p
           aria-live="polite"
-          className={`sm:basis-full ${message.kind === "error" ? "text-warn" : "text-calm"}`}
+          className={`sm:basis-full ${message.kind === "error" ? "text-cobalt-text" : "text-cobalt-text"}`}
         >
           {message.text}
         </p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Download, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -10,30 +11,166 @@ import { resetOnboarding, useOnboarding } from "../store";
 import { DataTools } from "./DataTools";
 import { downloadText } from "./download";
 
+/** Largura e respiro laterais compartilhados pelo cabeçalho, etapas e rodapé. */
+export const GUTTER = "px-5 sm:px-8 lg:px-12";
+export const BLEED = "-mx-5 sm:-mx-8 lg:-mx-12";
+
 export function OnboardingShell({ children }: { children: ReactNode }) {
   const snap = useOnboarding();
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 pb-16 sm:px-8">
-      <header className="flex flex-col gap-5 border-b border-line py-6 sm:flex-row sm:items-center sm:justify-between">
+    <div className={`mx-auto flex w-full max-w-6xl flex-1 flex-col ${GUTTER}`}>
+      <header className="flex items-center justify-between gap-4 pt-6 pb-5">
         <Link
           href="/"
-          className="font-display text-lg tracking-tight whitespace-nowrap text-foreground"
+          className="flex items-center gap-3 rounded-lg font-display text-body font-bold tracking-[-0.01em] whitespace-nowrap"
         >
-          Metas <span className="text-ember">{PLAN_YEAR}</span>
+          {/* biome-ignore lint/performance/noImgElement: SVG da marca, sem otimização necessária */}
+          <img
+            src="/brand/perico-monograma.svg"
+            alt=""
+            width={32}
+            height={32}
+            className="size-8"
+          />
+          <span>
+            Metas <span className="tabular">{PLAN_YEAR}</span>
+          </span>
         </Link>
-        {snap.status === "ready" && <StepProgress state={snap.state} />}
-        {snap.status === "loading" && (
-          <div className="h-8 w-72 animate-pulse rounded-full bg-line/60" />
-        )}
       </header>
+
+      {snap.status === "ready" ? (
+        <CourtSteps state={snap.state} />
+      ) : (
+        <div className="h-[58px] border-t-2 border-court" aria-hidden />
+      )}
 
       {children}
 
-      <div className="mt-10">
+      <div className="mt-16 mb-10">
         <DataTools />
       </div>
     </div>
+  );
+}
+
+/**
+ * As 7 etapas como estações numa linha de quadra, mais o Resumo como estação
+ * final. A rede (2px) atravessa a tela de borda a borda; os trechos concluídos
+ * ficam em cobalt fino, e a etapa atual é a única linha cheia de 6px, que
+ * desliza até a próxima estação quando você avança.
+ */
+function CourtSteps({ state }: { state: OnboardingState }) {
+  const pathname = usePathname();
+  const allDone = STEPS.every((s) => isStepComplete(state, s.id));
+  const stations = [
+    ...STEPS.map((step, index) => ({
+      key: step.id,
+      href: step.href,
+      label: step.label,
+      mark: String(index + 1).padStart(2, "0"),
+      done: isStepComplete(state, step.id),
+      reachable: isStepReachable(state, step.id),
+    })),
+    {
+      key: "resumo",
+      href: SUMMARY_HREF,
+      label: "Resumo",
+      mark: "Fim",
+      done: allDone,
+      reachable: allDone,
+    },
+  ];
+  const currentIndex = stations.findIndex((s) => s.href === pathname);
+  const doneCount = STEPS.filter((s) => isStepComplete(state, s.id)).length;
+
+  return (
+    <nav aria-label="Etapas do planejamento" className="relative">
+      {/* A rede, de borda a borda da tela */}
+      <div
+        aria-hidden
+        className="absolute top-0 left-1/2 h-0.5 w-screen -translate-x-1/2 bg-court"
+      />
+      <ol className="relative grid grid-cols-8">
+        {stations.map((station, index) => {
+          const current = index === currentIndex;
+          const content = (
+            <>
+              {/* trecho da rede: cobalt fino quando concluído */}
+              <span
+                aria-hidden
+                className={`absolute inset-x-0 top-0 h-0.5 ${station.done ? "bg-cobalt" : ""}`}
+              />
+              <span
+                aria-hidden
+                className={`absolute top-0 left-0 h-3 w-0.5 ${station.done ? "bg-cobalt" : "bg-court"}`}
+              />
+              <span
+                className={`label tabular ${
+                  current || station.done
+                    ? "text-cobalt-text"
+                    : "text-ink-muted"
+                }`}
+              >
+                {station.mark}
+              </span>
+              <span
+                className={`hidden truncate font-display text-label font-semibold md:block ${
+                  current ? "text-ink" : "text-ink-muted"
+                }`}
+              >
+                {station.label}
+              </span>
+              <span className="sr-only">
+                {current ? ", etapa atual" : station.done ? ", concluída" : ""}
+              </span>
+            </>
+          );
+          const base =
+            "relative flex min-w-0 flex-col gap-1 pt-4 pb-3 pl-2.5 pr-1 transition-colors";
+          return (
+            <li key={station.key} className="min-w-0">
+              {station.reachable && !current ? (
+                <Link href={station.href} className={`${base} hover:bg-high`}>
+                  {content}
+                </Link>
+              ) : (
+                <span
+                  aria-current={current ? "step" : undefined}
+                  aria-disabled={!station.reachable || undefined}
+                  className={base}
+                >
+                  {content}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {/* A etapa atual: a única linha cheia, que desliza */}
+      {currentIndex >= 0 && (
+        <div
+          aria-hidden
+          className="absolute top-[-2px] h-1.5 bg-cobalt transition-[left] duration-500 ease-out-expo"
+          style={{
+            left: `${(currentIndex / stations.length) * 100}%`,
+            width: `${100 / stations.length}%`,
+          }}
+        />
+      )}
+      {currentIndex >= 0 && (
+        <p className="label mt-1 text-ink-muted md:hidden">
+          <span className="text-ink">{stations[currentIndex].label}</span>
+          {currentIndex < STEPS.length && (
+            <>
+              {" "}
+              · etapa {currentIndex + 1} de {STEPS.length}
+            </>
+          )}{" "}
+          · {doneCount} concluída{doneCount === 1 ? "" : "s"}
+        </p>
+      )}
+    </nav>
   );
 }
 
@@ -53,92 +190,14 @@ export function OnboardingGate({ children }: { children: ReactNode }) {
   return children;
 }
 
-function StepProgress({ state }: { state: OnboardingState }) {
-  const pathname = usePathname();
-  const allDone = STEPS.every((s) => isStepComplete(state, s.id));
-
-  return (
-    <nav aria-label="Etapas do onboarding">
-      <ol className="flex flex-wrap items-center gap-y-2 text-sm sm:gap-x-1">
-        {STEPS.map((step, index) => {
-          const current = pathname === step.href;
-          const done = isStepComplete(state, step.id);
-          const reachable = isStepReachable(state, step.id);
-          const badge = (
-            <span
-              className={`grid size-6 place-items-center rounded-full text-xs font-medium tabular-nums transition-colors ${
-                current
-                  ? "bg-ember text-white"
-                  : done
-                    ? "bg-ember-soft text-ember-strong"
-                    : "border border-line-strong text-muted"
-              }`}
-            >
-              {done && !current ? "✓" : index + 1}
-            </span>
-          );
-          const label = (
-            <span
-              className={`whitespace-nowrap ${current ? "hidden font-medium text-foreground sm:inline" : "hidden text-muted xl:inline"}`}
-            >
-              {step.label}
-            </span>
-          );
-          return (
-            <li key={step.id} className="flex items-center gap-1">
-              {index > 0 && (
-                <span
-                  aria-hidden
-                  className="mx-0.5 h-px w-2 bg-line-strong sm:mx-1 sm:w-4"
-                />
-              )}
-              {reachable && !current ? (
-                <Link
-                  href={step.href}
-                  className="flex items-center gap-2 rounded-full py-1 pr-2 pl-1 hover:bg-ember-soft/60"
-                >
-                  {badge}
-                  {label}
-                </Link>
-              ) : (
-                <span
-                  aria-current={current ? "step" : undefined}
-                  className={`flex items-center gap-2 py-1 pr-2 pl-1 ${reachable ? "" : "opacity-50"}`}
-                >
-                  {badge}
-                  {label}
-                </span>
-              )}
-            </li>
-          );
-        })}
-        {allDone && (
-          <li className="ml-1 sm:ml-2">
-            <Link
-              href={SUMMARY_HREF}
-              className={`rounded-full px-3 py-1.5 text-sm ${
-                pathname === SUMMARY_HREF
-                  ? "bg-foreground text-background"
-                  : "border border-line-strong hover:bg-ember-soft/60"
-              }`}
-            >
-              Resumo
-            </Link>
-          </li>
-        )}
-      </ol>
-    </nav>
-  );
-}
-
 function LoadingSkeleton() {
   return (
-    <div className="flex flex-col gap-4 pt-12" aria-busy="true">
+    <div className="flex flex-col gap-4 pt-14" aria-busy="true">
       <span className="sr-only">Carregando…</span>
-      <div className="h-4 w-32 animate-pulse rounded bg-line/70" />
-      <div className="h-10 w-2/3 animate-pulse rounded bg-line/70" />
-      <div className="h-4 w-1/2 animate-pulse rounded bg-line/70" />
-      <div className="mt-8 h-72 animate-pulse rounded-3xl bg-line/50" />
+      <div className="h-4 w-32 animate-pulse rounded bg-high" />
+      <div className="h-12 w-2/3 animate-pulse rounded bg-high" />
+      <div className="h-5 w-1/2 animate-pulse rounded bg-high" />
+      <div className="mt-8 h-80 animate-pulse rounded-3xl bg-high" />
     </div>
   );
 }
@@ -147,14 +206,16 @@ function CorruptState({ raw, error }: { raw: string; error: string }) {
   return (
     <div
       role="alert"
-      className="mt-12 flex max-w-xl flex-col gap-4 rounded-3xl border border-warn/40 bg-warn-soft p-6"
+      className="mt-14 flex max-w-xl flex-col gap-4 rounded-2xl border border-line bg-raised p-6 sm:p-8"
     >
-      <h1 className="font-display text-2xl">Não consegui ler seus dados</h1>
-      <p className="text-sm text-muted">
+      <h1 className="font-display text-title leading-tight font-bold tracking-[-0.01em]">
+        Não consegui ler seus dados
+      </h1>
+      <p className="text-ink-muted">
         O que está salvo neste navegador não está no formato esperado. Antes de
         recomeçar, baixe uma cópia do conteúdo original.
       </p>
-      <code className="rounded-lg bg-surface px-3 py-2 text-xs text-muted">
+      <code className="rounded-lg bg-high px-3 py-2 text-label text-ink-muted">
         {error}
       </code>
       <div className="flex flex-wrap gap-3">
@@ -163,8 +224,9 @@ function CorruptState({ raw, error }: { raw: string; error: string }) {
           onClick={() =>
             downloadText("goals-tracker-backup-bruto.json", raw, "text/plain")
           }
-          className="rounded-full border border-line-strong px-4 py-2 text-sm hover:bg-surface"
+          className="inline-flex h-12 items-center gap-2 rounded-full border border-line-strong bg-raised px-6 font-semibold transition-colors hover:bg-high"
         >
+          <Download aria-hidden className="size-4" strokeWidth={2} />
           Baixar conteúdo original
         </button>
         <button
@@ -174,8 +236,9 @@ function CorruptState({ raw, error }: { raw: string; error: string }) {
               resetOnboarding();
             }
           }}
-          className="rounded-full bg-foreground px-4 py-2 text-sm text-background"
+          className="inline-flex h-12 items-center gap-2 rounded-full bg-cobalt px-6 font-semibold text-on-cobalt transition-colors hover:bg-cobalt-hover"
         >
+          <RotateCcw aria-hidden className="size-4" strokeWidth={2} />
           Recomeçar
         </button>
       </div>

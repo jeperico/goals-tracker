@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
 import {
@@ -32,6 +33,7 @@ import { type AreaObjective, type LifeArea, MAX_KRS } from "../schema";
 import { useOnboardingState } from "../store";
 import { ConfidenceScale } from "./ConfidenceScale";
 import { KrEditor } from "./KrEditor";
+import { Big3Star, DoneMark } from "./marks";
 import { StepPage } from "./StepPage";
 
 export function ObjetivosStep() {
@@ -41,13 +43,7 @@ export function ObjetivosStep() {
   return (
     <StepPage
       step="objetivos"
-      eyebrow="Etapa 7 · Objetivos por área"
-      title={
-        <>
-          Em cada área, <em className="text-ember">poucos</em> objetivos que
-          valham o ano.
-        </>
-      }
+      title={<>Em cada área, poucos objetivos que valham o ano.</>}
       lede={
         <p>
           Para cada área, escreva objetivos e, embaixo de cada um, de 1 a 3
@@ -87,12 +83,12 @@ function Totals() {
     },
   ];
   return (
-    <dl className="sticky top-2 z-10 grid grid-cols-2 gap-2 rounded-3xl border border-line bg-surface/95 p-3 backdrop-blur sm:grid-cols-4 sm:p-4">
+    <dl className="grid grid-cols-2 md:sticky md:top-2 md:z-10 gap-2 rounded-2xl border border-line bg-raised p-3 sm:grid-cols-4 sm:p-4">
       {items.map((item) => (
         <div key={item.label} className="flex flex-col px-2">
-          <dt className="order-2 text-xs text-muted">{item.label}</dt>
+          <dt className="order-2 text-label text-ink-muted">{item.label}</dt>
           <dd
-            className={`order-1 font-display text-2xl tabular-nums ${item.warn ? "text-warn" : ""}`}
+            className={`order-1 font-display text-title tabular-nums ${item.warn ? "text-cobalt-text" : ""}`}
           >
             {item.value}
           </dd>
@@ -115,55 +111,62 @@ function AreaSection({ area }: { area: LifeArea }) {
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="overflow-hidden rounded-3xl border border-line bg-surface"
+      className="overflow-hidden rounded-2xl border border-line bg-raised"
     >
       <button
         type="button"
         aria-expanded={open}
         aria-controls={`${id}-body`}
         onClick={() => setOpen(!open)}
-        className="flex w-full flex-col gap-2 px-5 py-4 text-left transition hover:bg-ember-soft/30 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+        className="flex w-full flex-col gap-2 px-5 py-4 text-left transition hover:bg-cobalt-soft/30 sm:flex-row sm:items-center sm:justify-between sm:px-6"
       >
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="flex flex-wrap items-baseline gap-2">
-            <span id={`${id}-title`} className="font-display text-2xl">
+            <span id={`${id}-title`} className="font-display text-title">
               {area.name}
             </span>
             {area.group && (
-              <span className="rounded-full bg-ember-soft px-2 py-0.5 text-[0.7rem] text-ember-strong">
+              <span className="rounded-full bg-cobalt-soft px-2 py-0.5 text-label text-cobalt-text">
                 {area.group}
               </span>
             )}
           </span>
           {area.description && (
-            <span className="truncate text-sm text-muted">
+            <span className="truncate text-label text-ink-muted">
               {area.description}
             </span>
           )}
         </span>
-        <span className="flex shrink-0 items-center gap-3 text-xs text-muted">
+        <span className="flex shrink-0 items-center gap-3 text-label text-ink-muted">
           {area.emptyByChoice ? (
             <span>fora de {PLAN_YEAR}</span>
           ) : (
             <>
               {big3.length > 0 && (
-                <span className="text-ember">★ {big3.length}</span>
+                <span className="inline-flex items-center gap-1 font-semibold text-cobalt-text">
+                  <Big3Star className="size-3.5" />
+                  {big3.length}
+                  <span className="sr-only">dos Big 3</span>
+                </span>
               )}
               <span className="tabular-nums">
                 {objectives.length} obj · {krs.length} KR
               </span>
-              {low > 0 && <span className="text-warn">{low} baixa(s)</span>}
+              {low > 0 && (
+                <span className="text-cobalt-text">{low} baixa(s)</span>
+              )}
             </>
           )}
-          <span className={issues.length ? "text-muted" : "text-calm"}>
-            {issues.length ? "pendente" : "✓"}
-          </span>
-          <span
+          {issues.length ? (
+            <span className="text-ink-muted">pendente</span>
+          ) : (
+            <DoneMark>ok</DoneMark>
+          )}
+          <ChevronDown
             aria-hidden
-            className={`transition ${open ? "rotate-180" : ""}`}
-          >
-            ▾
-          </span>
+            className={`size-5 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+            strokeWidth={2}
+          />
         </span>
       </button>
 
@@ -173,35 +176,38 @@ function AreaSection({ area }: { area: LifeArea }) {
           className="flex flex-col gap-5 border-t border-line px-5 py-5 sm:px-6"
         >
           {issues.length > 0 && (
-            <p className="text-xs text-muted">Falta: {issues.join(", ")}.</p>
+            <p className="text-label text-ink-muted">
+              Falta: {issues.join(", ")}.
+            </p>
           )}
 
           {big3.map((objective) => (
             <div
               key={objective.area}
-              className="flex flex-col gap-2 rounded-2xl bg-foreground p-4 text-background"
+              className="flex flex-col gap-2 rounded-2xl bg-night p-4 text-on-night"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex flex-col">
-                  <span className="text-xs text-background/60">
-                    ★ Big 3 · {AREA_META[objective.area].label}
+                  <span className="label inline-flex items-center gap-1.5 text-cobalt-on-night">
+                    <Big3Star className="size-3.5" />
+                    Big 3 · {AREA_META[objective.area].label}
                   </span>
-                  <span className="font-display text-xl leading-snug">
+                  <span className="font-display text-title leading-snug">
                     {objective.title}
                   </span>
                 </div>
                 <Link
                   href="/onboarding/big3"
-                  className="shrink-0 text-xs text-background/60 hover:text-background"
+                  className="shrink-0 text-label text-night-muted hover:text-on-night"
                 >
                   Editar nos Big 3
                 </Link>
               </div>
-              <ul className="flex flex-col gap-1 text-sm">
+              <ul className="flex flex-col gap-1 text-label">
                 {objective.keyResults.map((kr) => (
                   <li key={kr.id} className="flex flex-wrap gap-x-2">
                     <span>{kr.title}</span>
-                    <span className="text-background/60 first-letter:uppercase">
+                    <span className="text-night-muted first-letter:uppercase">
                       · {describeMetric(kr)} · até {formatDeadline(kr.deadline)}
                     </span>
                   </li>
@@ -211,14 +217,14 @@ function AreaSection({ area }: { area: LifeArea }) {
           ))}
 
           {area.emptyByChoice ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-line-strong px-4 py-3 text-sm text-muted">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-line-strong px-4 py-3 text-label text-ink-muted">
               <span>
                 Fora de {PLAN_YEAR} de propósito: sem objetivos nesta área.
               </span>
               <button
                 type="button"
                 onClick={() => editArea(area.id, { emptyByChoice: false })}
-                className="rounded-full border border-line-strong px-3 py-1 text-xs hover:bg-background"
+                className="rounded-full border border-line-strong px-3 py-1 text-label hover:bg-surface"
               >
                 Desfazer
               </button>
@@ -236,7 +242,7 @@ function AreaSection({ area }: { area: LifeArea }) {
               {objectives.length > VOLUME_WARN_ABOVE && (
                 <p
                   aria-live="polite"
-                  className="rounded-2xl bg-warn-soft px-4 py-3 text-sm"
+                  className="rounded-2xl bg-cobalt-soft px-4 py-3 text-label"
                 >
                   Muitas frentes numa área só costumam virar metas esquecidas.
                   Quais destas são mesmo para {PLAN_YEAR}?
@@ -247,7 +253,7 @@ function AreaSection({ area }: { area: LifeArea }) {
                 <button
                   type="button"
                   onClick={() => addAreaObjective(area.id)}
-                  className="rounded-full border border-dashed border-line-strong px-4 py-2 text-sm text-muted transition hover:border-ember hover:text-foreground"
+                  className="rounded-full border border-dashed border-line-strong px-4 py-2 text-label text-ink-muted transition hover:border-cobalt hover:text-ink"
                 >
                   + Novo objetivo
                 </button>
@@ -255,7 +261,7 @@ function AreaSection({ area }: { area: LifeArea }) {
                   <button
                     type="button"
                     onClick={() => editArea(area.id, { emptyByChoice: true })}
-                    className="rounded-full px-4 py-2 text-sm text-muted hover:text-foreground"
+                    className="rounded-full px-4 py-2 text-label text-ink-muted hover:text-ink"
                   >
                     Sem objetivos em {PLAN_YEAR}
                   </button>
@@ -295,24 +301,22 @@ function ObjectiveEditor({
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-line bg-background/40 p-4 sm:p-5">
+    <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface/40 p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <label
           htmlFor={`${id}-title`}
-          className="text-xs font-medium tracking-[0.14em] text-muted uppercase"
+          className="text-label font-medium tracking-[0.14em] text-ink-muted uppercase"
         >
           Objetivo {index + 1}
         </label>
         <div className="flex items-center gap-3">
-          <span
-            className={`text-xs ${issues.length ? "text-muted" : "text-calm"}`}
-          >
-            {issues.length ? `Falta: ${issues.join(", ")}` : "✓ Completo"}
+          <span className="text-label text-ink-muted">
+            {issues.length ? `Falta: ${issues.join(", ")}` : <DoneMark />}
           </span>
           <button
             type="button"
             onClick={remove}
-            className="rounded-full px-2 py-1 text-xs text-muted hover:bg-warn-soft hover:text-foreground"
+            className="rounded-full px-2 py-1 text-label text-ink-muted hover:bg-cobalt-soft hover:text-ink"
           >
             Excluir
           </button>
@@ -320,11 +324,11 @@ function ObjectiveEditor({
       </div>
       <textarea
         id={`${id}-title`}
-        rows={1}
+        rows={2}
         value={objective.title}
         onChange={(e) => setAreaObjectiveTitle(objective.id, e.target.value)}
         placeholder="Aonde você quer chegar nesta área? (qualitativo, sem números)"
-        className="w-full resize-none rounded-2xl border border-line bg-surface px-4 py-3 font-display text-lg leading-snug placeholder:font-sans placeholder:text-sm placeholder:text-muted/60 focus:border-ember focus:outline-none"
+        className="w-full resize-none rounded-lg border border-line-strong bg-raised px-4 py-3 [field-sizing:content] font-display text-body leading-snug placeholder:font-sans placeholder:text-label placeholder:text-ink-muted/70 focus:border-cobalt focus:outline-none"
       />
 
       <div className="flex flex-col gap-3">
@@ -350,7 +354,7 @@ function ObjectiveEditor({
                   }
                 />
                 {kr.confidence !== null && kr.confidence < CONFIDENCE_OK && (
-                  <p className="text-xs text-warn">
+                  <p className="text-label text-cobalt-text">
                     Considere reduzir este KR até ele caber num mês ruim.
                   </p>
                 )}
@@ -362,7 +366,7 @@ function ObjectiveEditor({
           type="button"
           onClick={() => addAreaKeyResult(objective.id)}
           disabled={!canAdd}
-          className="self-start rounded-full border border-dashed border-line-strong px-4 py-2 text-sm text-muted transition hover:border-ember hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+          className="self-start rounded-full border border-dashed border-line-strong px-4 py-2 text-label text-ink-muted transition hover:border-cobalt hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
         >
           + Adicionar KR ({objective.keyResults.length}/{MAX_KRS})
         </button>

@@ -31,6 +31,7 @@ import { useOnboardingState } from "../store";
 import { Burner } from "./Burner";
 import { exportOnboarding } from "./DataTools";
 import { LifeWheel } from "./LifeWheel";
+import { Big3Star } from "./marks";
 
 export function ResumoView() {
   const state = useOnboardingState();
@@ -47,14 +48,11 @@ export function ResumoView() {
 
   return (
     <main className="flex flex-col gap-12 pt-10 sm:pt-14">
-      <section className="animate-rise flex max-w-2xl flex-col gap-3">
-        <p className="text-xs font-medium tracking-[0.18em] text-ember uppercase">
-          Resumo · ponto de partida
-        </p>
-        <h1 className="font-display text-4xl leading-[1.05] tracking-tight text-balance sm:text-5xl">
-          Seu {PLAN_YEAR} em <em className="text-ember">três focos</em>.
+      <section className="flex max-w-2xl flex-col gap-3">
+        <h1 className="font-display text-display leading-[1.06] font-bold tracking-[-0.02em] text-balance">
+          Seu {PLAN_YEAR} em três focos.
         </h1>
-        <p className="text-lg leading-relaxed text-muted">
+        <p className="text-body leading-relaxed text-ink-muted">
           Os Big 3 são o centro do seu ano. Dá para voltar e ajustar qualquer
           etapa quando quiser.
         </p>
@@ -72,14 +70,14 @@ export function ResumoView() {
           return (
             <div
               key={zone.id}
-              className={`flex flex-col gap-4 rounded-3xl p-6 ${
+              className={`flex flex-col gap-4 rounded-2xl p-6 ${
                 isFocus
-                  ? "bg-foreground text-background"
-                  : "border border-line bg-surface"
+                  ? "bg-night text-on-night"
+                  : "border border-line bg-raised"
               }`}
             >
               <h2
-                className={`text-xs font-medium tracking-[0.16em] uppercase ${isFocus ? "text-ember" : "text-muted"}`}
+                className={`label ${isFocus ? "text-cobalt-on-night" : "text-ink-muted"}`}
               >
                 {zone.label}
               </h2>
@@ -90,19 +88,19 @@ export function ResumoView() {
                   return (
                     <li key={area} className="flex items-baseline gap-3">
                       <span
-                        className={`font-display tabular-nums ${isFocus ? "text-3xl" : "text-xl opacity-60"}`}
+                        className={`font-display tabular-nums ${isFocus ? "text-title" : "text-title opacity-60"}`}
                       >
                         {order.indexOf(area) + 1}
                       </span>
                       <span className="flex flex-col">
                         <span
                           className={
-                            isFocus ? "font-display text-xl" : "text-base"
+                            isFocus ? "font-display text-title" : "text-body"
                           }
                         >
                           {AREA_META[area].label}
                         </span>
-                        <span className="text-xs tabular-nums opacity-70">
+                        <span className="text-label tabular-nums opacity-70">
                           {current} → {desired}
                           {gap !== 0 && ` (${gap > 0 ? "+" : ""}${gap})`}
                         </span>
@@ -118,21 +116,21 @@ export function ResumoView() {
 
       {/* Fogão + Roda */}
       <section className="grid gap-6 lg:grid-cols-2">
-        <div className="flex flex-col gap-4 rounded-3xl border border-line bg-surface p-6">
+        <div className="flex flex-col gap-4 rounded-2xl border border-line bg-raised p-6">
           <SectionHeader title="Fogão" href={STEPS[0].href} />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-0.5 overflow-hidden rounded-2xl bg-night-high">
             {BURNERS.map((b) => {
               const { past, next } = state.stove.burners[b];
               return (
                 <div
                   key={b}
-                  className="flex flex-col items-center gap-2 rounded-2xl bg-[oklch(0.22_0.01_50)] p-3 text-[oklch(0.94_0.01_80)]"
+                  className="flex flex-col items-center gap-2 bg-night p-4 text-on-night"
                 >
                   <span className="font-display">{BURNER_META[b].label}</span>
                   <Burner flame={next} size={92} />
-                  <span className="text-xs text-[oklch(0.72_0.015_70)]">
+                  <span className="text-center text-label text-night-muted">
                     {past ? FLAME_META[past].label : "—"} ({PAST_YEAR}) →{" "}
-                    <span className="text-[oklch(0.94_0.01_80)]">
+                    <span className="font-semibold text-on-night">
                       {next ? FLAME_META[next].label : "—"}
                     </span>
                   </span>
@@ -146,7 +144,7 @@ export function ResumoView() {
           />
         </div>
 
-        <div className="flex flex-col gap-4 rounded-3xl border border-line bg-surface p-6">
+        <div className="flex flex-col gap-4 rounded-2xl border border-line bg-raised p-6">
           <SectionHeader title="Roda da Vida" href={STEPS[1].href} />
           <LifeWheel
             scores={state.wheel.scores}
@@ -154,13 +152,12 @@ export function ResumoView() {
             readOnly
             className="mx-auto w-full max-w-md"
           />
-          <p className="flex justify-center gap-5 text-xs text-muted">
+          <p className="flex justify-center gap-5 text-label text-ink-muted">
             <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-sm bg-ember" /> Hoje
+              <span className="size-2.5 rounded-sm bg-cobalt" /> Hoje
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-0.5 w-3 rounded-full bg-foreground" /> Fim de{" "}
-              {PLAN_YEAR}
+              <span className="h-[3px] w-4 bg-ink" /> Fim de {PLAN_YEAR}
             </span>
           </p>
           <Quote
@@ -173,14 +170,14 @@ export function ResumoView() {
       <div className="flex flex-wrap items-center gap-3">
         <Link
           href={STEPS[2].href}
-          className="rounded-full border border-line-strong px-4 py-2 text-sm hover:bg-surface"
+          className="rounded-full border border-line-strong px-4 py-2 text-label hover:bg-raised"
         >
           Ajustar prioridades
         </Link>
         <button
           type="button"
           onClick={() => exportOnboarding(state)}
-          className="rounded-full border border-line-strong px-4 py-2 text-sm hover:bg-surface"
+          className="rounded-full border border-line-strong px-4 py-2 text-label hover:bg-raised"
         >
           Exportar JSON
         </button>
@@ -196,20 +193,23 @@ function Big3Summary() {
   return (
     <section
       aria-labelledby="big3-title"
-      className="flex flex-col gap-4 rounded-[2rem] bg-foreground p-5 text-background sm:p-8"
+      className="flex flex-col gap-4 rounded-3xl bg-night p-5 text-on-night sm:p-8 dark:ring-2 dark:ring-court-on-dark"
     >
       <div className="flex items-baseline justify-between">
-        <h2 id="big3-title" className="font-display text-3xl">
+        <h2
+          id="big3-title"
+          className="font-display text-title font-bold tracking-[-0.01em]"
+        >
           Big 3
         </h2>
         <Link
           href={STEPS[3].href}
-          className="text-sm text-background/60 hover:text-background"
+          className="text-label text-night-muted hover:text-on-night"
         >
           Editar
         </Link>
       </div>
-      <ol className="flex flex-col divide-y divide-background/10">
+      <ol className="flex flex-col divide-y divide-white/10">
         {areas.map((area, index) => {
           const objective = state.big3.objectives[area];
           if (!objective) return null;
@@ -219,14 +219,14 @@ function Big3Summary() {
               className="grid gap-4 py-6 first:pt-2 last:pb-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-8"
             >
               <div className="flex gap-4">
-                <span className="font-display text-5xl leading-none text-ember tabular-nums">
+                <span className="font-display text-display leading-none font-bold tracking-[-0.03em] text-cobalt-on-night tabular-nums">
                   {index + 1}
                 </span>
                 <div className="flex flex-col gap-1">
-                  <span className="text-xs font-medium tracking-[0.14em] text-background/60 uppercase">
+                  <span className="text-label font-medium tracking-[0.14em] text-night-muted uppercase">
                     {AREA_META[area].label}
                   </span>
-                  <p className="font-display text-2xl leading-snug text-balance">
+                  <p className="font-display text-title leading-snug text-balance">
                     {objective.title}
                   </p>
                 </div>
@@ -247,22 +247,22 @@ function Big3Summary() {
 function KrLine({ kr }: { kr: KeyResult }) {
   const confident = (kr.confidence ?? 0) >= CONFIDENCE_OK;
   return (
-    <li className="flex items-start justify-between gap-4 rounded-2xl bg-background/[0.06] px-4 py-3">
+    <li className="flex items-start justify-between gap-4 rounded-2xl bg-white/[0.06] px-4 py-3">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="font-medium">{kr.title}</span>
-        <span className="text-xs text-background/60 first-letter:uppercase">
+        <span className="text-label text-night-muted first-letter:uppercase">
           {describeMetric(kr)} · até {formatDeadline(kr.deadline)}
         </span>
         {!confident && kr.lowConfidenceNote && (
-          <span className="text-xs text-background/60 italic">
+          <span className="text-label text-night-muted italic">
             Mantido: {kr.lowConfidenceNote}
           </span>
         )}
       </div>
       <span
         title="Confiança num mês ruim"
-        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium tabular-nums ${
-          confident ? "bg-calm text-white" : "bg-warn text-white"
+        className={`shrink-0 rounded-full px-2.5 py-1 text-label font-medium tabular-nums ${
+          confident ? "bg-cobalt text-on-cobalt" : "bg-deep text-on-night"
         }`}
       >
         {kr.confidence ?? "–"}/10
@@ -279,12 +279,15 @@ function AreasSummary() {
   return (
     <section aria-labelledby="areas-title" className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between">
-        <h2 id="areas-title" className="font-display text-3xl">
+        <h2
+          id="areas-title"
+          className="font-display text-title font-bold tracking-[-0.01em]"
+        >
           Áreas
         </h2>
         <Link
           href={STEPS[6].href}
-          className="text-sm text-muted hover:text-foreground"
+          className="text-label text-ink-muted hover:text-ink"
         >
           Editar
         </Link>
@@ -292,7 +295,7 @@ function AreasSummary() {
       {groups.map(({ group, areas }) => (
         <div key={group || "__none"} className="flex flex-col gap-3">
           {groups.length > 1 && (
-            <h3 className="text-xs font-medium tracking-[0.16em] text-muted uppercase">
+            <h3 className="text-label font-medium tracking-[0.16em] text-ink-muted uppercase">
               {group || "Sem grupo"}
             </h3>
           )}
@@ -308,22 +311,24 @@ function AreasSummary() {
               return (
                 <article
                   key={area.id}
-                  className={`flex flex-col gap-3 rounded-3xl border border-line p-5 ${
+                  className={`flex flex-col gap-3 rounded-2xl border border-line p-5 ${
                     area.emptyByChoice
                       ? "bg-transparent opacity-60"
-                      : "bg-surface"
+                      : "bg-raised"
                   }`}
                 >
                   <header className="flex items-start justify-between gap-3">
                     <div className="flex flex-col">
-                      <span className="font-display text-xl">{area.name}</span>
+                      <span className="font-display text-title">
+                        {area.name}
+                      </span>
                       {area.description && (
-                        <span className="text-xs text-muted">
+                        <span className="text-label text-ink-muted">
                           {area.description}
                         </span>
                       )}
                     </div>
-                    <span className="shrink-0 text-right text-xs text-muted tabular-nums">
+                    <span className="shrink-0 text-right text-label text-ink-muted tabular-nums">
                       {area.emptyByChoice ? (
                         `fora de ${PLAN_YEAR}`
                       ) : (
@@ -343,11 +348,11 @@ function AreasSummary() {
                     </span>
                   </header>
                   {!area.emptyByChoice && (
-                    <ul className="flex flex-col gap-1.5 text-sm">
+                    <ul className="flex flex-col gap-1.5 text-label">
                       {big3.map((o) => (
                         <li key={o.area} className="flex gap-2">
-                          <span aria-hidden className="text-ember">
-                            ★
+                          <span className="mt-0.5 text-cobalt-text">
+                            <Big3Star className="size-3.5" />
                           </span>
                           <span className="sr-only">Big 3:</span>
                           <span className="font-medium">{o.title}</span>
@@ -355,12 +360,12 @@ function AreasSummary() {
                       ))}
                       {objectives.map((o) => (
                         <li key={o.id} className="flex gap-2">
-                          <span aria-hidden className="text-muted">
+                          <span aria-hidden className="text-ink-muted">
                             ·
                           </span>
                           <span>
                             {o.title}{" "}
-                            <span className="text-xs text-muted">
+                            <span className="text-label text-ink-muted">
                               ({o.keyResults.length} KR)
                             </span>
                           </span>
@@ -381,8 +386,10 @@ function AreasSummary() {
 function SectionHeader({ title, href }: { title: string; href: string }) {
   return (
     <div className="flex items-baseline justify-between">
-      <h2 className="font-display text-2xl">{title}</h2>
-      <Link href={href} className="text-sm text-muted hover:text-foreground">
+      <h2 className="font-display text-title font-semibold tracking-[-0.01em]">
+        {title}
+      </h2>
+      <Link href={href} className="text-label text-ink-muted hover:text-ink">
         Editar
       </Link>
     </div>
@@ -391,9 +398,9 @@ function SectionHeader({ title, href }: { title: string; href: string }) {
 
 function Quote({ question, answer }: { question: string; answer: string }) {
   return (
-    <figure className="flex flex-col gap-1 border-l-2 border-ember pl-4">
-      <figcaption className="text-xs text-muted">{question}</figcaption>
-      <blockquote className="font-display text-lg leading-snug whitespace-pre-line">
+    <figure className="flex flex-col gap-1.5 border-t border-line pt-4">
+      <figcaption className="text-label text-ink-muted">{question}</figcaption>
+      <blockquote className="font-display text-body leading-snug whitespace-pre-line">
         {answer}
       </blockquote>
     </figure>
