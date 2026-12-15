@@ -188,6 +188,47 @@ export function KrEditor({
 
         {kr.kind === "numeric" && (
           <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {LEVELS.map((level) => {
+                const commitment = level.key === "target";
+                return (
+                  <div
+                    key={level.key}
+                    className={`flex flex-col gap-1 rounded-lg p-2 ${
+                      commitment ? "bg-cobalt-soft" : ""
+                    }`}
+                  >
+                    <label
+                      htmlFor={`${id}-${level.key}`}
+                      className={`text-label ${
+                        commitment ? "font-medium text-ink" : "text-ink-muted"
+                      }`}
+                    >
+                      {level.label}
+                      {!level.required && (
+                        <span className="font-normal text-ink-muted">
+                          {" "}
+                          · opcional
+                        </span>
+                      )}
+                    </label>
+                    <NumberField
+                      id={`${id}-${level.key}`}
+                      value={kr[level.key]}
+                      onValueChange={(value) => onPatch({ [level.key]: value })}
+                      aria-describedby={`${id}-${level.key}-meaning`}
+                      className={`${fieldClass} tabular-nums`}
+                    />
+                    <span
+                      id={`${id}-${level.key}-meaning`}
+                      className="text-label leading-snug text-ink-muted"
+                    >
+                      {level.meaning}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-[8rem_8rem_minmax(0,16rem)]">
               <div className="flex flex-col gap-1">
                 <label
@@ -243,47 +284,6 @@ export function KrEditor({
                   Atual: atualize ao longo do ano para acompanhar.
                 </span>
               </p>
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {LEVELS.map((level) => {
-                const commitment = level.key === "target";
-                return (
-                  <div
-                    key={level.key}
-                    className={`flex flex-col gap-1 rounded-lg p-2 ${
-                      commitment ? "bg-cobalt-soft" : ""
-                    }`}
-                  >
-                    <label
-                      htmlFor={`${id}-${level.key}`}
-                      className={`text-label ${
-                        commitment ? "font-medium text-ink" : "text-ink-muted"
-                      }`}
-                    >
-                      {level.label}
-                      {!level.required && (
-                        <span className="font-normal text-ink-muted">
-                          {" "}
-                          · opcional
-                        </span>
-                      )}
-                    </label>
-                    <NumberField
-                      id={`${id}-${level.key}`}
-                      value={kr[level.key]}
-                      onValueChange={(value) => onPatch({ [level.key]: value })}
-                      aria-describedby={`${id}-${level.key}-meaning`}
-                      className={`${fieldClass} tabular-nums`}
-                    />
-                    <span
-                      id={`${id}-${level.key}-meaning`}
-                      className="text-label leading-snug text-ink-muted"
-                    >
-                      {level.meaning}
-                    </span>
-                  </div>
-                );
-              })}
             </div>
           </div>
         )}
