@@ -1,0 +1,304 @@
+"use client";
+
+import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
+import { AREA_META, AREAS, type AreaId, SCORE_MAX } from "../catalog";
+
+export type Layer = "current" | "desired";
+type Scores = Record<
+  AreaId,
+  { current: number | null; desired: number | null }
+>;
+
+const RING = 15;
+const R = RING * SCORE_MAX;
+const SLICE = 360 / AREAS.length;
+const LABEL_R = R + 20;
+
+function polar(radius: number, deg: number) {
+  const rad = ((deg - 90) * Math.PI) / 180;
+  return { x: radius * Math.cos(rad), y: radius * Math.sin(rad) };
+}
+
+/** Setor anelar entre os raios r0 e r1 e os ângulos a0 e a1 (graus, 0 = topo). */
+function sectorPath(r0: number, r1: number, a0: number, a1: number) {
+  const p1 = polar(r1, a0);
+  const p2 = polar(r1, a1);
+  const large = a1 - a0 > 180 ? 1 : 0;
+  if (r0 <= 0) {
+    return `M0 0 L${p1.x} ${p1.y} A${r1} ${r1} 0 ${large} 1 ${p2.x} ${p2.y} Z`;
+  }
+  const p3 = polar(r0, a1);
+  const p4 = polar(r0, a0);
+  return `M${p1.x} ${p1.y} A${r1} ${r1} 0 ${large} 1 ${p2.x} ${p2.y} L${p3.x} ${p3.y} A${r0} ${r0} 0 ${large} 0 ${p4.x} ${p4.y} Z`;
+}
+
+function arcPath(radius: number, a0: number, a1: number) {
+  const p1 = polar(radius, a0);
+  const p2 = polar(radius, a1);
+  return `M${p1.x} ${p1.y} A${radius} ${radius} 0 0 1 ${p2.x} ${p2.y}`;
+}
+
+interface LifeWheelProps {
+  scores: Scores;
+  layer: Layer;
+  onChange?: (area: AreaId, layer: Layer, value: number) => void;
+  active?: AreaId | null;
+  onActiveChange?: (area: AreaId | null) => void;
+  readOnly?: boolean;
+  className?: string;
+}
+
+export function LifeWheel({
+  scores,
+  layer,
+  onChange,
+  active = null,
+  onActiveChange,
+  readOnly = false,
+  className,
+}: LifeWheelProps) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const dragArea = useRef<AreaId | null>(null);
+  const [focused, setFocused] = useState<AreaId | null>(null);
+  const highlighted = focused ?? active;
+
+  function pointToScore(event: PointerEvent<SVGSVGElement>) {
+    const svg = svgRef.current;
+    const ctm = svg?.getScreenCTM();
+    if (!svg || !ctm) return null;
+    const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(
+      ctm.inverse(),
+    );
+    const radius = Math.hypot(pt.x, pt.y);
+    const angle =
+      ((((Math.atan2(pt.y, pt.x) * 180) / Math.PI + 90) % 360) + 360) % 360;
+    const index = Math.floor(angle / SLICE) % AREAS.length;
+    const score = Math.max(0, Math.min(SCORE_MAX, Math.ceil(radius / RING)));
+    return { area: AREAS[index], score, radius };
+  }
+
+  function handlePointerDown(event: PointerEvent<SVGSVGElement>) {
+    if (readOnly || !onChange) return;
+    const hit = pointToScore(event);
+    if (!hit || hit.radius > R + 8) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragArea.current = hit.area;
+    onActiveChange?.(hit.area);
+    onChange(hit.area, layer, hit.score);
+  }
+
+  function handlePointerMove(event: PointerEvent<SVGSVGElement>) {
+    const hit = pointToScore(event);
+    if (!hit) return;
+    if (dragArea.current && onChange) {
+      onChange(dragArea.current, layer, hit.score);
+      return;
+    }
+    if (!readOnly) onActiveChange?.(hit.radius <= R + 8 ? hit.area : null);
+  }
+
+  function endDrag() {
+    dragArea.current = null;
+  }
+
+  function handleKey(event: KeyboardEvent<SVGGElement>, area: AreaId) {
+    if (!onChange) return;
+    const value = scores[area][layer];
+    const base = value ?? 0;
+    let next: number | null = null;
+    if (event.key === "ArrowUp" || event.key === "ArrowRight") next = base + 1;
+    else if (event.key === "ArrowDown" || event.key === "ArrowLeft")
+      next = base - 1;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = SCORE_MAX;
+    else if (/^[0-9]$/.test(event.key)) next = Number(event.key);
+    if (next === null) return;
+    event.preventDefault();
+    onChange(area, layer, Math.max(0, Math.min(SCORE_MAX, next)));
+  }
+
+  return (
+    <svg
+      ref={svgRef}
+      viewBox={`${-R - 88} ${-R - 36} ${(R + 88) * 2} ${(R + 36) * 2}`}
+      className={`touch-none select-none ${readOnly ? "" : "cursor-crosshair"} ${className ?? ""}`}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onPointerLeave={() => {
+        if (!dragArea.current) onActiveChange?.(null);
+      }}
+    >
+      <title>Roda da Vida</title>
+      <defs>
+        <pattern
+          id="wheel-hatch"
+          width="5"
+          height="5"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <line
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="5"
+            stroke="var(--foreground)"
+            strokeWidth="1.2"
+            strokeOpacity="0.22"
+          />
+        </pattern>
+        <radialGradient
+          id="wheel-ember"
+          r="1"
+          cx="0"
+          cy="0"
+          gradientUnits="userSpaceOnUse"
+          gradientTransform={`scale(${R})`}
+        >
+          <stop offset="0%" stopColor="var(--ember-strong)" />
+          <stop offset="100%" stopColor="var(--ember)" />
+        </radialGradient>
+      </defs>
+
+      {/* fundo */}
+      <circle r={R} fill="var(--surface)" />
+
+      {AREAS.map((area, i) => {
+        const a0 = i * SLICE;
+        const a1 = a0 + SLICE;
+        const { current, desired } = scores[area];
+        const isHi = highlighted === area;
+        return (
+          <g key={area}>
+            {isHi && (
+              <path d={sectorPath(0, R, a0, a1)} fill="var(--ember-soft)" />
+            )}
+            {desired !== null && desired > 0 && (
+              <path
+                d={sectorPath(0, desired * RING, a0, a1)}
+                fill="url(#wheel-hatch)"
+              />
+            )}
+            {current !== null && current > 0 && (
+              <path
+                d={sectorPath(0, current * RING, a0 + 0.6, a1 - 0.6)}
+                fill="url(#wheel-ember)"
+                opacity={layer === "desired" && !readOnly ? 0.55 : 0.92}
+                style={{ transition: "d 180ms ease-out" }}
+              />
+            )}
+            {desired !== null && (
+              <path
+                d={arcPath(Math.max(desired * RING, 1.5), a0 + 1.5, a1 - 1.5)}
+                fill="none"
+                stroke="var(--foreground)"
+                strokeWidth={layer === "desired" && !readOnly ? 3.5 : 2.5}
+                strokeLinecap="round"
+                style={{ transition: "d 180ms ease-out" }}
+              />
+            )}
+          </g>
+        );
+      })}
+
+      {/* anéis e raios */}
+      {Array.from({ length: SCORE_MAX }, (_, k) => (k + 1) * RING).map((r) => (
+        <circle
+          key={r}
+          r={r}
+          fill="none"
+          stroke="var(--line-strong)"
+          strokeOpacity={r === R ? 1 : r === R / 2 ? 0.7 : 0.35}
+          strokeWidth={r === R ? 1.2 : 0.7}
+          pointerEvents="none"
+        />
+      ))}
+      {AREAS.map((area, i) => {
+        const p = polar(R, i * SLICE);
+        return (
+          <line
+            key={area}
+            x1={0}
+            y1={0}
+            x2={p.x}
+            y2={p.y}
+            stroke="var(--line-strong)"
+            strokeWidth={0.8}
+            pointerEvents="none"
+          />
+        );
+      })}
+
+      {/* escala */}
+      {[5, 10].map((n) => (
+        <text
+          key={n}
+          x={2}
+          y={-n * RING + 10}
+          fontSize={8}
+          fill="var(--muted)"
+          pointerEvents="none"
+        >
+          {n}
+        </text>
+      ))}
+
+      {/* alvos de teclado */}
+      {!readOnly &&
+        AREAS.map((area, i) => {
+          const value = scores[area][layer];
+          return (
+            <g
+              key={area}
+              tabIndex={0}
+              role="slider"
+              aria-label={`${AREA_META[area].label}, nota ${layer === "current" ? "atual" : "desejada"}`}
+              aria-valuemin={0}
+              aria-valuemax={SCORE_MAX}
+              aria-valuenow={value ?? undefined}
+              aria-valuetext={value === null ? "sem nota" : `${value} de 10`}
+              onFocus={(e) => {
+                if (e.currentTarget.matches(":focus-visible")) setFocused(area);
+              }}
+              onBlur={() => setFocused(null)}
+              onKeyDown={(e) => handleKey(e, area)}
+              className="outline-none"
+            >
+              <path
+                d={sectorPath(0, R, i * SLICE, (i + 1) * SLICE)}
+                fill="transparent"
+                stroke={focused === area ? "var(--ember)" : "none"}
+                strokeWidth={2}
+              />
+            </g>
+          );
+        })}
+
+      {/* rótulos */}
+      {AREAS.map((area, i) => {
+        const p = polar(LABEL_R, i * SLICE + SLICE / 2);
+        const anchor =
+          Math.abs(p.x) < 12 ? "middle" : p.x > 0 ? "start" : "end";
+        const isHi = highlighted === area;
+        return (
+          <text
+            key={area}
+            x={p.x}
+            y={p.y}
+            textAnchor={anchor}
+            dominantBaseline="middle"
+            fontSize={11.5}
+            fontWeight={isHi ? 600 : 450}
+            fill={isHi ? "var(--foreground)" : "var(--muted)"}
+            pointerEvents="none"
+            aria-hidden
+          >
+            {AREA_META[area].short}
+          </text>
+        );
+      })}
+    </svg>
+  );
+}
