@@ -22,6 +22,7 @@ import {
 import {
   CONFIDENCE_OK,
   describeMetric,
+  describeProgress,
   focusAreas,
   formatDeadline,
 } from "../okr";
@@ -262,6 +263,7 @@ function KrLine({ kr }: { kr: KeyResult }) {
         <span className="font-medium">{kr.title}</span>
         <span className="text-label text-night-muted first-letter:uppercase">
           {describeMetric(kr)} · até {formatDeadline(kr.deadline)}
+          {describeProgress(kr) && ` · ${describeProgress(kr)}`}
         </span>
         {!confident && kr.lowConfidenceNote && (
           <span className="text-label text-night-muted italic">

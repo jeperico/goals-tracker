@@ -5,6 +5,7 @@ import { PLAN_YEAR } from "../catalog";
 import {
   DEFAULT_DEADLINE,
   describeMetric,
+  describeProgress,
   krIssues,
   LEVELS,
   levelsIssue,
@@ -115,6 +116,7 @@ export function KrEditor({
   const smart = smartState(kr);
   const task = looksLikeTask(kr.title);
   const levelError = levelsIssue(kr);
+  const progress = describeProgress(kr);
 
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface/60 p-4 sm:p-5">
@@ -186,6 +188,62 @@ export function KrEditor({
 
         {kr.kind === "numeric" && (
           <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-[8rem_8rem_minmax(0,16rem)]">
+              <div className="flex flex-col gap-1">
+                <label
+                  htmlFor={`${id}-start`}
+                  className="text-label text-ink-muted"
+                >
+                  Partida
+                </label>
+                <NumberField
+                  id={`${id}-start`}
+                  value={kr.start}
+                  onValueChange={(start) => onPatch({ start })}
+                  aria-describedby={`${id}-start-meaning`}
+                  className={`${fieldClass} tabular-nums`}
+                />
+              </div>
+              <div className="flex flex-col gap-1">
+                <label
+                  htmlFor={`${id}-current`}
+                  className="text-label text-ink-muted"
+                >
+                  Atual
+                  <span className="font-normal"> · opcional</span>
+                </label>
+                <NumberField
+                  id={`${id}-current`}
+                  value={kr.current}
+                  onValueChange={(current) => onPatch({ current })}
+                  aria-describedby={`${id}-current-meaning`}
+                  className={`${fieldClass} tabular-nums`}
+                />
+              </div>
+              <div className="col-span-2 flex flex-col gap-1 sm:col-span-1">
+                <label
+                  htmlFor={`${id}-unit`}
+                  className="text-label text-ink-muted"
+                >
+                  Unidade
+                </label>
+                <input
+                  id={`${id}-unit`}
+                  value={kr.unit}
+                  onChange={(e) => onPatch({ unit: e.target.value })}
+                  placeholder="km, kg, livros, R$…"
+                  className={fieldClass}
+                />
+              </div>
+              <p className="col-span-2 text-label leading-snug text-ink-muted sm:col-span-3">
+                <span id={`${id}-start-meaning`}>
+                  Partida: onde você está ao planejar; fica fixa.
+                </span>{" "}
+                <span id={`${id}-current-meaning`}>
+                  Atual: atualize ao longo do ano para acompanhar.
+                </span>
+              </p>
+            </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {LEVELS.map((level) => {
                 const commitment = level.key === "target";
@@ -227,27 +285,15 @@ export function KrEditor({
                 );
               })}
             </div>
-            <div className="flex flex-col gap-1 sm:w-64">
-              <label
-                htmlFor={`${id}-unit`}
-                className="text-label text-ink-muted"
-              >
-                Unidade
-              </label>
-              <input
-                id={`${id}-unit`}
-                value={kr.unit}
-                onChange={(e) => onPatch({ unit: e.target.value })}
-                placeholder="km, kg, livros, R$…"
-                className={fieldClass}
-              />
-            </div>
           </div>
         )}
         {metric && (
           <p className="text-label text-cobalt-text first-letter:uppercase">
             {metric}
           </p>
+        )}
+        {progress && (
+          <p className="text-label font-medium text-ink">{progress}</p>
         )}
         {levelError && (
           <p className="text-label text-cobalt-text first-letter:uppercase">

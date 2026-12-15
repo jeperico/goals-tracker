@@ -87,5 +87,40 @@ Saem `start` e `steps`. O resto do KR não muda.
 - [x] 3. Editor com os 4 níveis e o significado de cada um; tirar Partida e degraus.
 - [x] 4. Conferir exibição no Teste de realidade, Objetivos e Resumo; rodar lint e build e checar os critérios.
 
+## Revisão: Partida e Atual
+
+A primeira versão tirou a Partida, e com ela o KR ficou sem base para planejar nem para controlar. Esta revisão traz a Partida de volta e acrescenta o Atual.
+
+### Comportamento
+- **Partida** (obrigatória): onde você está ao planejar. Fica fixa. Entra no SMART Mensurável.
+- **Atual** (opcional): atualizado ao longo do ano. Não muda a nota de confiança.
+- A Partida precisa estar antes do Target, na direção do KR; se já atinge o Target, o KR fica incompleto ("a partida já atinge o target"). Ela pode estar acima do Piso (ex.: o Piso é "não cair abaixo de").
+- Mudar a Partida zera a nota de confiança, como mudar o Target.
+- Com o Atual preenchido, o editor, os Objetivos e o Resumo mostram o nível alcançado: "Atual 2.000 R$ · Atingimento mínimo". Escala: Não atingido (abaixo do Piso), Atingimento mínimo (Piso), Atingido (Target), Superado (Stretch), Extraordinário (Moonshot).
+- Métrica: "Aumentar a partir de 500 · Piso 1.000 · Target 3.000 · … R$".
+
+### Dados (schema v5)
+```
+start: number | null;    // Partida
+current: number | null;  // Atual
+```
+
+### Migração
+- v3 → v4 passa a manter a Partida (só os degraus saem).
+- v4 → v5 adiciona `start` e `current` vazios. Planos que já foram salvos em v4 perderam a Partida e precisam dela preenchida de novo.
+
+### Critérios de aceite
+- [x] Dado um KR com Piso e Target mas sem Partida, então ele fica incompleto com "preencher a partida".
+- [x] Dado Partida 3.500 e Target 3.000 (aumentar), então fica incompleto com "a partida já atinge o target".
+- [x] Dado Piso 1.000, Target 3.000, Stretch 5.000, Moonshot 10.000, quando o Atual é 400 / 1.000 / 3.000 / 6.000 / 10.000, então aparece Não atingido / Atingimento mínimo / Atingido / Superado / Extraordinário.
+- [x] Dado um KR com nota, quando mudo o Atual, então a nota continua; quando mudo a Partida, então a nota zera.
+- [x] Dado um estado v3 com partida 0, quando carrega, então a Partida continua 0; dado um v4, então Partida e Atual ficam vazios.
+- [x] `npm run lint` e `npm run build` passam.
+
+### Tarefas
+- [x] 5. Schema v5, migração v4 → v5 e v3 → v4 mantendo a Partida.
+- [x] 6. Regras da Partida, nível alcançado e textos em `okr.ts`.
+- [x] 7. Partida e Atual no editor; progresso nos Objetivos e no Resumo.
+
 ## Perguntas abertas
 - Nenhuma no momento.

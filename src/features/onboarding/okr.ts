@@ -11,6 +11,8 @@ export function newKeyResult(): KeyResult {
     title: "",
     kind: "numeric",
     unit: "",
+    start: null,
+    current: null,
     floor: null,
     target: null,
     stretch: null,
@@ -44,7 +46,7 @@ export function orphanAreas(state: OnboardingState): AreaId[] {
 
 export function isMeasurable(kr: KeyResult): boolean {
   if (kr.kind === "milestone") return kr.title.trim().length > 0;
-  return kr.floor !== null && kr.target !== null && kr.floor !== kr.target;
+  return kr.start !== null && krDirection(kr) !== null && !startIssue(kr);
 }
 
 export function isTimeBound(kr: KeyResult): boolean {
@@ -70,12 +72,15 @@ export function krIssues(kr: KeyResult): string[] {
   const issues: string[] = [];
   if (!kr.title.trim()) issues.push("descrever o resultado");
   if (kr.kind === "numeric") {
+    if (kr.start === null) issues.push("preencher a partida");
     if (kr.floor === null || kr.target === null) {
       issues.push("preencher piso e target");
     } else if (kr.floor === kr.target) {
       issues.push("o piso é igual ao target");
     } else if (levelsIssue(kr)) {
       issues.push(levelsIssue(kr) as string);
+    } else if (startIssue(kr)) {
+      issues.push(startIssue(kr) as string);
     }
   }
   if (!kr.deadline) issues.push("definir o prazo");
@@ -181,6 +186,52 @@ export function big3Missing(state: OnboardingState): string[] {
     .map((area) => AREA_META[area].short);
 }
 
+/** A partida precisa estar antes do Target, na direção do KR. */
+export function startIssue(kr: KeyResult): string | null {
+  const direction = krDirection(kr);
+  if (kr.kind !== "numeric" || kr.start === null || !direction) return null;
+  const reached =
+    direction === "up"
+      ? kr.start >= (kr.target as number)
+      : kr.start <= (kr.target as number);
+  return reached ? "a partida já atinge o target" : null;
+}
+
+// ——— Controle ———
+
+export const ACHIEVEMENT = {
+  below: "Não atingido",
+  floor: "Atingimento mínimo",
+  target: "Atingido",
+  stretch: "Superado",
+  moonshot: "Extraordinário",
+} as const satisfies Record<"below" | LevelKey, string>;
+
+export type Achievement = keyof typeof ACHIEVEMENT;
+
+/** Maior nível que o valor atual alcançou; null sem atual ou sem direção. */
+export function achievement(kr: KeyResult): Achievement | null {
+  const direction = krDirection(kr);
+  if (kr.kind !== "numeric" || kr.current === null || !direction) return null;
+  const current = kr.current;
+  const reached = (value: number | null) =>
+    value !== null &&
+    (direction === "up" ? current >= value : current <= value);
+  let best: Achievement = "below";
+  for (const level of LEVELS) {
+    if (reached(kr[level.key])) best = level.key;
+  }
+  return best;
+}
+
+/** "Atual 2.000 R$ · Atingimento mínimo", ou null sem valor atual. */
+export function describeProgress(kr: KeyResult): string | null {
+  const level = achievement(kr);
+  if (level === null || kr.current === null) return null;
+  const unit = kr.unit.trim() ? ` ${kr.unit.trim()}` : "";
+  return `Atual ${formatNumber(kr.current)}${unit} · ${ACHIEVEMENT[level]}`;
+}
+
 // ——— Métrica ———
 
 export function formatNumber(value: number): string {
@@ -197,7 +248,9 @@ export function describeMetric(kr: KeyResult): string | null {
     const value = kr[level.key];
     return value === null ? [] : [`${level.label} ${formatNumber(value)}`];
   });
-  return `${verb} · ${levels.join(" · ")}${unit}`;
+  const from =
+    kr.start === null ? "" : ` a partir de ${formatNumber(kr.start)}`;
+  return `${verb}${from} · ${levels.join(" · ")}${unit}`;
 }
 
 export function formatDeadline(deadline: string): string {
@@ -276,12 +329,14 @@ export function realityMissing(state: OnboardingState): string[] {
 
 /**
  * Campos que mudam a meta: editá-los zera a confiança dada antes. A nota
- * mede o Target; piso, stretch e moonshot são faixas e não entram.
+ * mede o Target a partir da partida; piso, stretch e moonshot são faixas
+ * e o atual é controle, então não entram.
  */
 const GOAL_FIELDS = [
   "title",
   "kind",
   "unit",
+  "start",
   "target",
   "deadline",
 ] as const satisfies readonly (keyof KeyResult)[];

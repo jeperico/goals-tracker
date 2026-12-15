@@ -26,6 +26,7 @@ import { AREA_META, PLAN_YEAR } from "../catalog";
 import {
   CONFIDENCE_OK,
   describeMetric,
+  describeProgress,
   formatDeadline,
   objectiveIssues,
 } from "../okr";
@@ -209,6 +210,7 @@ function AreaSection({ area }: { area: LifeArea }) {
                     <span>{kr.title}</span>
                     <span className="text-night-muted first-letter:uppercase">
                       · {describeMetric(kr)} · até {formatDeadline(kr.deadline)}
+                      {describeProgress(kr) && ` · ${describeProgress(kr)}`}
                     </span>
                   </li>
                 ))}
