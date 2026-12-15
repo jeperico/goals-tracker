@@ -122,7 +122,11 @@ export function objectiveIssues(
   return issues;
 }
 
+/** Sem a ordem das Prioridades não há áreas de foco: nada depois dela está pronto. */
+const NO_FOCUS = ["confirmar as prioridades"];
+
 export function big3Missing(state: OnboardingState): string[] {
+  if (focusAreas(state).length === 0) return NO_FOCUS;
   // Só o nome da área: o detalhe aparece no cabeçalho de cada bloco.
   return focusAreas(state)
     .filter((area) => objectiveIssues(state.big3.objectives[area]).length)
@@ -213,6 +217,7 @@ export function focusKeyResults(state: OnboardingState): KeyResult[] {
 }
 
 export function realityMissing(state: OnboardingState): string[] {
+  if (focusAreas(state).length === 0) return NO_FOCUS;
   const krs = focusKeyResults(state);
   const pending = krs.filter((kr) => realityStatus(kr) === "pending").length;
   const low = krs.filter((kr) => realityStatus(kr) === "low").length;
