@@ -178,12 +178,52 @@ export function objectiveIssues(
 /** Sem a ordem das Prioridades não há áreas de foco: nada depois dela está pronto. */
 const NO_FOCUS = ["confirmar as prioridades"];
 
+export function isKrComplete(kr: KeyResult): boolean {
+  return krIssues(kr).length === 0;
+}
+
+/** Objetivo com título escrito: já entra nas etapas seguintes. */
+export function isObjectiveStarted<T extends ObjectiveLike>(
+  objective: T | undefined,
+): objective is T {
+  return Boolean(objective?.title.trim());
+}
+
+/**
+ * A etapa 4 fica pronta com o OKR nº 1 (objetivo + pelo menos um KR
+ * completo). Os OKRs nº 2 e nº 3 e os KRs incompletos ficam para depois.
+ */
 export function big3Missing(state: OnboardingState): string[] {
-  if (focusAreas(state).length === 0) return NO_FOCUS;
-  // Só o nome da área: o detalhe aparece no cabeçalho de cada bloco.
-  return focusAreas(state)
-    .filter((area) => objectiveIssues(state.big3.objectives[area]).length)
-    .map((area) => AREA_META[area].short);
+  const [main] = focusAreas(state);
+  if (!main) return NO_FOCUS;
+  const objective = state.big3.objectives[main];
+  const name = AREA_META[main].short;
+  const missing: string[] = [];
+  if (!isObjectiveStarted(objective)) {
+    missing.push(`escrever o objetivo de ${name}`);
+  }
+  if (!objective?.keyResults.some(isKrComplete)) {
+    missing.push(`completar um KR de ${name}`);
+  }
+  return missing;
+}
+
+/** OKRs e KRs do Big 3 que ainda estão incompletos (não travam o avanço). */
+export function big3Later(state: OnboardingState): {
+  objectives: number;
+  keyResults: number;
+} {
+  let objectives = 0;
+  let keyResults = 0;
+  for (const area of focusAreas(state)) {
+    const objective = state.big3.objectives[area];
+    if (!isObjectiveStarted(objective)) {
+      objectives++;
+      continue;
+    }
+    keyResults += objective.keyResults.filter((kr) => !isKrComplete(kr)).length;
+  }
+  return { objectives, keyResults };
 }
 
 /** A partida precisa estar antes do Target, na direção do KR. */
@@ -310,10 +350,14 @@ export function realityStatus(kr: KeyResult): RealityStatus {
   return kr.lowConfidenceNote.trim() ? "kept" : "low";
 }
 
+/** KRs do Big 3 que passam pelo teste de realidade: completos, de objetivos escritos. */
 export function focusKeyResults(state: OnboardingState): KeyResult[] {
-  return focusAreas(state).flatMap(
-    (area) => state.big3.objectives[area]?.keyResults ?? [],
-  );
+  return focusAreas(state).flatMap((area) => {
+    const objective = state.big3.objectives[area];
+    return isObjectiveStarted(objective)
+      ? objective.keyResults.filter(isKrComplete)
+      : [];
+  });
 }
 
 export function realityMissing(state: OnboardingState): string[] {

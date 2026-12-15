@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState } from "react";
 import {
   addAreas,
@@ -11,6 +12,7 @@ import {
 import {
   areasMissing,
   big3Objectives,
+  big3Pending,
   deletionImpact,
   groupAreas,
   knownGroups,
@@ -18,6 +20,7 @@ import {
   parseAreaList,
 } from "../areas";
 import { AREA_META } from "../catalog";
+import { focusAreas } from "../okr";
 import type { LifeArea } from "../schema";
 import { useOnboardingState } from "../store";
 import { StepPage } from "./StepPage";
@@ -368,6 +371,8 @@ function AreaRow({
 function Big3Homes() {
   const state = useOnboardingState();
   const objectives = big3Objectives(state);
+  const pending = big3Pending(state);
+  const focus = focusAreas(state);
   const list = state.lifeAreas.list;
   const id = useId();
 
@@ -383,14 +388,14 @@ function Big3Homes() {
         </p>
       </div>
       <ul className="flex flex-col gap-3">
-        {objectives.map((objective, index) => (
+        {objectives.map((objective) => (
           <li
             key={objective.area}
             className="grid gap-2 rounded-2xl bg-night-raised p-4 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-center"
           >
             <div className="flex items-baseline gap-3">
               <span className="font-display text-title leading-none font-bold text-cobalt-on-night tabular-nums">
-                {index + 1}
+                {focus.indexOf(objective.area) + 1}
               </span>
               <div className="flex flex-col">
                 <span className="text-label text-night-muted">
@@ -422,6 +427,32 @@ function Big3Homes() {
                 </option>
               ))}
             </select>
+          </li>
+        ))}
+        {pending.map((area) => (
+          <li
+            key={area}
+            className="flex items-baseline gap-3 rounded-2xl border border-dashed border-court-on-dark p-4"
+          >
+            <span className="font-display text-title leading-none font-bold text-night-muted tabular-nums">
+              {focus.indexOf(area) + 1}
+            </span>
+            <div className="flex flex-col">
+              <span className="text-label text-night-muted">
+                {AREA_META[area].label}
+              </span>
+              <span className="text-body">
+                A completar no{" "}
+                <Link
+                  href="/onboarding/big3"
+                  transitionTypes={["nav-back"]}
+                  className="font-semibold text-cobalt-on-night underline decoration-court-on-dark underline-offset-4 hover:decoration-cobalt-on-night"
+                >
+                  Big 3
+                </Link>
+                . Quando tiver objetivo, você escolhe a área aqui.
+              </span>
+            </div>
           </li>
         ))}
       </ul>

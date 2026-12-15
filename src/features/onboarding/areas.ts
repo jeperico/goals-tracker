@@ -1,5 +1,11 @@
-import { AREA_META } from "./catalog";
-import { CONFIDENCE_OK, focusAreas, objectiveIssues } from "./okr";
+import { AREA_META, type AreaId } from "./catalog";
+import {
+  CONFIDENCE_OK,
+  focusAreas,
+  isKrComplete,
+  isObjectiveStarted,
+  objectiveIssues,
+} from "./okr";
 import type {
   AreaObjective,
   KeyResult,
@@ -86,10 +92,18 @@ export function knownGroups(list: LifeArea[]): string[] {
 // ——— Big 3 dentro das áreas ———
 
 /** Os objetivos dos Big 3 atuais (áreas de foco), na ordem das Prioridades. */
+/** Objetivos dos Big 3 já escritos; os sem objetivo ficam para depois. */
 export function big3Objectives(state: OnboardingState): Objective[] {
   return focusAreas(state)
     .map((area) => state.big3.objectives[area])
-    .filter((o): o is Objective => Boolean(o));
+    .filter((o): o is Objective => isObjectiveStarted(o));
+}
+
+/** Áreas de foco cujo OKR ainda não tem objetivo escrito. */
+export function big3Pending(state: OnboardingState): AreaId[] {
+  return focusAreas(state).filter(
+    (area) => !isObjectiveStarted(state.big3.objectives[area]),
+  );
 }
 
 export function big3InArea(
@@ -163,7 +177,8 @@ export function isLowConfidence(kr: KeyResult): boolean {
 
 export function yearTotals(state: OnboardingState) {
   const big3 = big3Objectives(state);
-  const big3Krs = big3.flatMap((o) => o.keyResults);
+  // KRs ainda incompletos ficam fora dos totais até serem completados.
+  const big3Krs = big3.flatMap((o) => o.keyResults.filter(isKrComplete));
   const areaKrs = areaKeyResults(state);
   return {
     objectives: big3.length + state.lifeAreas.objectives.length,

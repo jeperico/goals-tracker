@@ -9,7 +9,14 @@ import {
   CRITERION_META,
   PLAN_YEAR,
 } from "../catalog";
-import { big3Missing, focusAreas, objectiveIssues, orphanAreas } from "../okr";
+import {
+  big3Missing,
+  focusAreas,
+  isKrComplete,
+  isObjectiveStarted,
+  objectiveIssues,
+  orphanAreas,
+} from "../okr";
 import {
   addKeyResult,
   discardObjective,
@@ -43,7 +50,9 @@ export function Big3Step() {
           Cada foco vira um OKR: um <strong>objetivo</strong> (aonde você quer
           chegar, em palavras) e de 1 a 3 <strong>resultados-chave</strong> (os
           números que provam que você chegou). Resultado não é tarefa: "ir à
-          academia" é o caminho; "correr 5 km sem parar" é o resultado.
+          academia" é o caminho; "correr 5 km sem parar" é o resultado. Para
+          avançar, basta o nº 1 com um KR completo; o resto você completa
+          depois.
         </p>
       }
       missing={big3Missing(state)}
@@ -73,6 +82,11 @@ function ObjectiveBlock({ area, rank }: { area: AreaId; rank: number }) {
   }
 
   const issues = objectiveIssues(objective);
+  // Só o nº 1 trava o avanço, e só até ter objetivo e um KR completo.
+  const blocking =
+    rank === 1 &&
+    (!isObjectiveStarted(objective) ||
+      !objective.keyResults.some(isKrComplete));
   const canAdd = objective.keyResults.length < MAX_KRS;
 
   return (
@@ -102,10 +116,12 @@ function ObjectiveBlock({ area, rank }: { area: AreaId; rank: number }) {
           </div>
         </div>
         <span className="text-label text-ink-muted">
-          {issues.length ? (
+          {!issues.length ? (
+            <DoneMark>OKR completo</DoneMark>
+          ) : blocking ? (
             `Falta: ${issues.join(", ")}`
           ) : (
-            <DoneMark>OKR completo</DoneMark>
+            `Para depois: ${issues.join(", ")}`
           )}
         </span>
       </header>

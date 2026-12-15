@@ -1,13 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState } from "react";
 import { AREA_META, type AreaId } from "../catalog";
 import {
+  big3Later,
   CONFIDENCE_OK,
   describeMetric,
   focusAreas,
   formatDeadline,
   goalChanged,
+  isKrComplete,
+  isObjectiveStarted,
   krIssues,
   type RealityStatus,
   realityMissing,
@@ -53,6 +57,7 @@ export function RealidadeStep() {
       missing={realityMissing(state)}
       nextHref="/onboarding/areas"
     >
+      <LaterNotice />
       <div className="flex flex-col gap-10">
         {focus.map((area, index) => (
           <ObjectiveGroup key={area} area={area} rank={index + 1} />
@@ -65,7 +70,12 @@ export function RealidadeStep() {
 function ObjectiveGroup({ area, rank }: { area: AreaId; rank: number }) {
   const state = useOnboardingState();
   const objective = state.big3.objectives[area];
-  if (!objective) return null;
+  // Só o que está completo passa pelo teste; o resto fica para depois.
+  if (!isObjectiveStarted(objective)) return null;
+  const rated = objective.keyResults
+    .map((kr, index) => ({ kr, index }))
+    .filter(({ kr }) => isKrComplete(kr));
+  if (!rated.length) return null;
 
   return (
     <section className="flex flex-col gap-4">
@@ -81,11 +91,40 @@ function ObjectiveGroup({ area, rank }: { area: AreaId; rank: number }) {
         </div>
       </header>
       <div className="flex flex-col gap-3">
-        {objective.keyResults.map((kr, index) => (
+        {rated.map(({ kr, index }) => (
           <RealityCard key={kr.id} area={area} kr={kr} index={index} />
         ))}
       </div>
     </section>
+  );
+}
+
+/** Quantos OKRs e KRs do Big 3 ainda estão incompletos e ficam sem nota por ora. */
+function LaterNotice() {
+  const state = useOnboardingState();
+  const { objectives, keyResults } = big3Later(state);
+  if (!objectives && !keyResults) return null;
+  const parts = [
+    objectives && `${objectives} OKR${objectives > 1 ? "s" : ""}`,
+    keyResults && `${keyResults} KR${keyResults > 1 ? "s" : ""}`,
+  ].filter(Boolean);
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-ink-muted">
+      <span>
+        {parts.join(" e ")}{" "}
+        {objectives + keyResults > 1
+          ? "incompletos ficam para depois"
+          : "incompleto fica para depois"}
+        . Quando você completar no Big 3, a nota é pedida aqui.
+      </span>
+      <Link
+        href="/onboarding/big3"
+        transitionTypes={["nav-back"]}
+        className="font-semibold text-cobalt-text underline decoration-court underline-offset-4 hover:decoration-cobalt"
+      >
+        Completar no Big 3
+      </Link>
+    </p>
   );
 }
 

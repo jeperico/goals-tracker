@@ -25,6 +25,8 @@ import {
   describeProgress,
   focusAreas,
   formatDeadline,
+  isKrComplete,
+  isObjectiveStarted,
 } from "../okr";
 import { gapOf, resumeHref } from "../progress";
 import type { KeyResult } from "../schema";
@@ -223,7 +225,26 @@ function Big3Summary() {
       <ol className="flex flex-col divide-y divide-court-on-dark">
         {areas.map((area, index) => {
           const objective = state.big3.objectives[area];
-          if (!objective) return null;
+          if (!isObjectiveStarted(objective)) {
+            return (
+              <li key={area} className="flex gap-4 py-6 first:pt-2 last:pb-0">
+                <span className="font-display text-display leading-none font-bold tracking-[-0.03em] text-night-muted tabular-nums">
+                  {index + 1}
+                </span>
+                <div className="flex flex-col gap-1">
+                  <span className="label text-night-muted">
+                    {AREA_META[area].label}
+                  </span>
+                  <Link
+                    href={STEPS[3].href}
+                    className="font-display text-title leading-snug text-night-muted underline decoration-court-on-dark underline-offset-4 hover:text-on-night"
+                  >
+                    A completar no Big 3
+                  </Link>
+                </div>
+              </li>
+            );
+          }
           return (
             <li
               key={area}
@@ -257,6 +278,16 @@ function Big3Summary() {
 
 function KrLine({ kr }: { kr: KeyResult }) {
   const confident = (kr.confidence ?? 0) >= CONFIDENCE_OK;
+  if (!isKrComplete(kr)) {
+    return (
+      <li className="flex items-start justify-between gap-4 rounded-2xl border border-dashed border-court-on-dark px-4 py-3">
+        <span className="min-w-0 text-night-muted">
+          {kr.title.trim() || "KR sem descrição"}
+        </span>
+        <span className="shrink-0 text-label text-night-muted">Rascunho</span>
+      </li>
+    );
+  }
   return (
     <li className="flex items-start justify-between gap-4 rounded-2xl bg-night-raised px-4 py-3">
       <div className="flex min-w-0 flex-col gap-0.5">
