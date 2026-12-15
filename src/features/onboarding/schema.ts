@@ -34,6 +34,8 @@ const keyResultSchema = z.object({
   unit: z.string(),
   start: z.number().nullable(),
   target: z.number().nullable(),
+  /** Degraus intermediários entre a partida e o alvo (escada de alvos). */
+  steps: z.array(z.number()).max(4),
   /** YYYY-MM-DD, ou vazio se o campo de data foi limpo. */
   deadline: z.union([z.iso.date(), z.literal("")]),
   smart: z.object({
@@ -47,15 +49,33 @@ const keyResultSchema = z.object({
 });
 
 export const MAX_KRS = 3;
+export const MAX_STEPS = 4;
 
 const objectiveSchema = z.object({
   area: z.enum(AREAS),
+  /** Área da vida (tag) onde este Big 3 mora. */
+  areaId: z.string().nullable(),
+  title: z.string(),
+  keyResults: z.array(keyResultSchema).min(1).max(MAX_KRS),
+});
+
+const lifeAreaSchema = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  description: z.string(),
+  group: z.string(),
+  emptyByChoice: z.boolean(),
+});
+
+const areaObjectiveSchema = z.object({
+  id: z.string().min(1),
+  areaId: z.string().min(1),
   title: z.string(),
   keyResults: z.array(keyResultSchema).min(1).max(MAX_KRS),
 });
 
 export const onboardingSchema = z.object({
-  schemaVersion: z.literal(2),
+  schemaVersion: z.literal(3),
   year: z.literal(PLAN_YEAR),
   updatedAt: isoDate,
   stove: z.object({
@@ -84,9 +104,15 @@ export const onboardingSchema = z.object({
     /** Por área, para o OKR sobreviver a mudanças nas Prioridades. */
     objectives: z.partialRecord(z.enum(AREAS), objectiveSchema),
   }),
+  lifeAreas: z.object({
+    list: z.array(lifeAreaSchema),
+    objectives: z.array(areaObjectiveSchema),
+  }),
 });
 
 export type OnboardingState = z.infer<typeof onboardingSchema>;
+export type LifeArea = z.infer<typeof lifeAreaSchema>;
+export type AreaObjective = z.infer<typeof areaObjectiveSchema>;
 export type CriterionFlags = z.infer<typeof flagsSchema>;
 export type KeyResult = z.infer<typeof keyResultSchema>;
 export type KrKind = KeyResult["kind"];
@@ -105,7 +131,7 @@ export function emptyFlags(): CriterionFlags {
 
 export function createEmptyState(): OnboardingState {
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     year: PLAN_YEAR,
     updatedAt: new Date().toISOString(),
     stove: {
@@ -128,6 +154,7 @@ export function createEmptyState(): OnboardingState {
       confirmedAt: null,
     },
     big3: { objectives: {} },
+    lifeAreas: { list: [], objectives: [] },
   };
 }
 
@@ -139,12 +166,45 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+type Raw = Record<string, unknown>;
+
+/** v2 → v3: degraus nos KRs, área nos Big 3, áreas da vida vazias. */
+function v2toV3(data: Raw): Raw {
+  const big3 = isRecord(data.big3) ? data.big3 : {};
+  const objectives = isRecord(big3.objectives) ? big3.objectives : {};
+  const migrated = Object.fromEntries(
+    Object.entries(objectives).map(([key, objective]) => {
+      if (!isRecord(objective)) return [key, objective];
+      const krs = Array.isArray(objective.keyResults)
+        ? objective.keyResults.map((kr) =>
+            isRecord(kr) ? { steps: [], ...kr } : kr,
+          )
+        : objective.keyResults;
+      return [key, { areaId: null, ...objective, keyResults: krs }];
+    }),
+  );
+  return {
+    ...data,
+    schemaVersion: 3,
+    big3: { ...big3, objectives: migrated },
+    lifeAreas: { list: [], objectives: [] },
+  };
+}
+
+const MIGRATIONS: Record<number, (data: Raw) => Raw> = {
+  1: (data) => ({ ...data, schemaVersion: 2, big3: { objectives: {} } }),
+  2: v2toV3,
+};
+
 /** Leva dados de versões anteriores para a versão atual, antes de validar. */
 export function migrate(raw: unknown): unknown {
   if (!isRecord(raw)) return raw;
-  let data = raw;
-  if (data.schemaVersion === 1) {
-    data = { ...data, schemaVersion: 2, big3: { objectives: {} } };
+  let data: Raw = raw;
+  while (
+    typeof data.schemaVersion === "number" &&
+    MIGRATIONS[data.schemaVersion]
+  ) {
+    data = MIGRATIONS[data.schemaVersion](data);
   }
   return data;
 }

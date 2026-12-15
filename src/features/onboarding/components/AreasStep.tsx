@@ -1,0 +1,431 @@
+"use client";
+
+import { useId, useState } from "react";
+import {
+  addAreas,
+  deleteArea,
+  editArea,
+  moveArea,
+  setBig3Area,
+} from "../areaActions";
+import {
+  areasMissing,
+  big3Objectives,
+  deletionImpact,
+  groupAreas,
+  knownGroups,
+  nameTaken,
+  parseAreaList,
+} from "../areas";
+import { AREA_META } from "../catalog";
+import type { LifeArea } from "../schema";
+import { useOnboardingState } from "../store";
+import { StepPage } from "./StepPage";
+
+const inputClass =
+  "w-full rounded-xl border border-line bg-background px-3 py-2 text-sm placeholder:text-muted/60 focus:border-ember focus:outline-none";
+
+export function AreasStep() {
+  const state = useOnboardingState();
+  const list = state.lifeAreas.list;
+  const groups = groupAreas(list);
+  const groupsId = useId();
+
+  return (
+    <StepPage
+      step="areas"
+      eyebrow="Etapa 6 · Áreas"
+      title={
+        <>
+          As frentes da <em className="text-ember">sua</em> vida.
+        </>
+      }
+      lede={
+        <p>
+          Áreas são as identidades que você quer evoluir em 2027 ("evolução como
+          atleta", "como investidor", "como profissional"). Elas viram as tags
+          dos seus objetivos e são independentes das áreas da Roda da Vida.
+        </p>
+      }
+      missing={areasMissing(state)}
+      nextHref="/onboarding/objetivos"
+    >
+      <AddAreas />
+
+      {list.length > 0 && (
+        <section className="flex flex-col gap-6" aria-label="Suas áreas">
+          <datalist id={groupsId}>
+            {knownGroups(list).map((g) => (
+              <option key={g} value={g} />
+            ))}
+          </datalist>
+          {groups.map(({ group, areas }) => (
+            <div key={group || "__none"} className="flex flex-col gap-2">
+              <h2 className="text-xs font-medium tracking-[0.16em] text-muted uppercase">
+                {group || (groups.length > 1 ? "Sem grupo" : "Áreas")}
+              </h2>
+              <ul className="flex flex-col gap-2">
+                {areas.map((area) => (
+                  <AreaRow
+                    key={area.id}
+                    area={area}
+                    index={list.indexOf(area)}
+                    total={list.length}
+                    groupsListId={groupsId}
+                  />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <Big3Homes />
+    </StepPage>
+  );
+}
+
+function AddAreas() {
+  const state = useOnboardingState();
+  const list = state.lifeAreas.list;
+  const id = useId();
+  const [mode, setMode] = useState<"one" | "paste">(
+    list.length ? "one" : "paste",
+  );
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [paste, setPaste] = useState("");
+  const [message, setMessage] = useState<string | null>(null);
+
+  const taken = name.trim() !== "" && nameTaken(list, name);
+  const preview = parseAreaList(paste, list);
+
+  return (
+    <section className="flex flex-col gap-4 rounded-3xl border border-line bg-surface p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-display text-xl">Adicionar áreas</h2>
+        <div
+          role="tablist"
+          aria-label="Como adicionar"
+          className="flex rounded-full border border-line bg-background p-1 text-xs"
+        >
+          {(
+            [
+              ["one", "Uma por vez"],
+              ["paste", "Colar lista"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={mode === value}
+              onClick={() => setMode(value)}
+              className={`rounded-full px-3 py-1.5 transition ${
+                mode === value
+                  ? "bg-foreground text-background"
+                  : "text-muted hover:text-foreground"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {mode === "one" ? (
+        <form
+          className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!name.trim() || taken) return;
+            addAreas([{ name, description }]);
+            setName("");
+            setDescription("");
+          }}
+        >
+          <label className="sr-only" htmlFor={`${id}-name`}>
+            Nome da área
+          </label>
+          <input
+            id={`${id}-name`}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Nome (ex.: Esporte)"
+            aria-invalid={taken}
+            className={inputClass}
+          />
+          <label className="sr-only" htmlFor={`${id}-desc`}>
+            Descrição
+          </label>
+          <input
+            id={`${id}-desc`}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Descrição (ex.: Evolução como atleta amador)"
+            className={inputClass}
+          />
+          <button
+            type="submit"
+            disabled={!name.trim() || taken}
+            className="rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background transition enabled:hover:bg-ember-strong disabled:opacity-35"
+          >
+            Adicionar
+          </button>
+          {taken && (
+            <p className="text-xs text-warn sm:col-span-3">
+              Já existe uma área com esse nome.
+            </p>
+          )}
+        </form>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <label htmlFor={`${id}-paste`} className="text-sm text-muted">
+            Uma área por linha, no formato <code>Nome</code> ou{" "}
+            <code>Nome — descrição</code>.
+          </label>
+          <textarea
+            id={`${id}-paste`}
+            rows={5}
+            value={paste}
+            onChange={(e) => {
+              setPaste(e.target.value);
+              setMessage(null);
+            }}
+            placeholder={
+              "Esporte — Evolução como atleta amador\nFinanças — Evolução como investidor\nCarreira"
+            }
+            className={`${inputClass} resize-y font-mono text-xs leading-relaxed`}
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={preview.areas.length === 0}
+              onClick={() => {
+                addAreas(preview.areas);
+                setMessage(
+                  preview.duplicates.length
+                    ? `${preview.areas.length} área(s) criada(s). Ignoradas por já existirem: ${preview.duplicates.join(", ")}.`
+                    : `${preview.areas.length} área(s) criada(s).`,
+                );
+                setPaste("");
+                setMode("one");
+              }}
+              className="rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background transition enabled:hover:bg-ember-strong disabled:opacity-35"
+            >
+              Criar {preview.areas.length || ""} área(s)
+            </button>
+            {preview.duplicates.length > 0 && (
+              <span className="text-xs text-warn">
+                Repetidas, serão ignoradas: {preview.duplicates.join(", ")}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+      {message && (
+        <p aria-live="polite" className="text-sm text-calm">
+          {message}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function AreaRow({
+  area,
+  index,
+  total,
+  groupsListId,
+}: {
+  area: LifeArea;
+  index: number;
+  total: number;
+  groupsListId: string;
+}) {
+  const state = useOnboardingState();
+  const id = useId();
+  const [nameDraft, setNameDraft] = useState(area.name);
+  const [seenName, setSeenName] = useState(area.name);
+  if (area.name !== seenName) {
+    setSeenName(area.name);
+    setNameDraft(area.name);
+  }
+  const duplicate = nameTaken(state.lifeAreas.list, nameDraft, area.id);
+  const empty = !nameDraft.trim();
+
+  function remove() {
+    const impact = deletionImpact(state, area.id);
+    const parts: string[] = [];
+    if (impact.objectives) {
+      parts.push(
+        `${impact.objectives} objetivo(s) e ${impact.keyResults} KR(s) desta área também serão excluídos`,
+      );
+    }
+    if (impact.big3)
+      parts.push(`${impact.big3} objetivo(s) dos Big 3 vão ficar sem área`);
+    const detail = parts.length ? `\n\n${parts.join(". ")}.` : "";
+    if (window.confirm(`Excluir a área "${area.name}"?${detail}`)) {
+      deleteArea(area.id);
+    }
+  }
+
+  return (
+    <li className="grid gap-2 rounded-2xl border border-line bg-surface p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_10rem_auto] sm:items-start sm:p-4">
+      <div className="flex flex-col gap-1">
+        <label htmlFor={`${id}-name`} className="sr-only">
+          Nome
+        </label>
+        <input
+          id={`${id}-name`}
+          value={nameDraft}
+          aria-invalid={duplicate || empty}
+          onChange={(e) => setNameDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+            if (e.key === "Escape") {
+              setNameDraft(area.name);
+              e.currentTarget.blur();
+            }
+          }}
+          // Salva só ao sair do campo: um nome inválido volta ao anterior.
+          onBlur={() => {
+            const value = nameDraft.trim();
+            if (value && !nameTaken(state.lifeAreas.list, value, area.id)) {
+              if (value !== area.name) editArea(area.id, { name: value });
+              setNameDraft(value);
+            } else {
+              setNameDraft(area.name);
+            }
+          }}
+          placeholder="Nome"
+          className={`${inputClass} font-medium`}
+        />
+        {duplicate && (
+          <span className="text-xs text-warn">
+            Já existe uma área com esse nome.
+          </span>
+        )}
+        {empty && (
+          <span className="text-xs text-warn">
+            O nome não pode ficar vazio.
+          </span>
+        )}
+      </div>
+      <div>
+        <label htmlFor={`${id}-desc`} className="sr-only">
+          Descrição
+        </label>
+        <input
+          id={`${id}-desc`}
+          value={area.description}
+          onChange={(e) => editArea(area.id, { description: e.target.value })}
+          placeholder="Descrição (opcional)"
+          className={inputClass}
+        />
+      </div>
+      <div>
+        <label htmlFor={`${id}-group`} className="sr-only">
+          Grupo
+        </label>
+        <input
+          id={`${id}-group`}
+          list={groupsListId}
+          value={area.group}
+          onChange={(e) => editArea(area.id, { group: e.target.value })}
+          placeholder="Grupo (opcional)"
+          className={inputClass}
+        />
+      </div>
+      <div className="flex items-center justify-end gap-1">
+        <button
+          type="button"
+          onClick={() => moveArea(area.id, -1)}
+          disabled={index === 0}
+          aria-label={`Subir ${area.name}`}
+          className="rounded-md px-2 py-1 text-muted hover:text-foreground disabled:opacity-25"
+        >
+          ▲
+        </button>
+        <button
+          type="button"
+          onClick={() => moveArea(area.id, 1)}
+          disabled={index === total - 1}
+          aria-label={`Descer ${area.name}`}
+          className="rounded-md px-2 py-1 text-muted hover:text-foreground disabled:opacity-25"
+        >
+          ▼
+        </button>
+        <button
+          type="button"
+          onClick={remove}
+          className="rounded-full px-3 py-1 text-xs text-muted hover:bg-warn-soft hover:text-foreground"
+        >
+          Excluir
+        </button>
+      </div>
+    </li>
+  );
+}
+
+function Big3Homes() {
+  const state = useOnboardingState();
+  const objectives = big3Objectives(state);
+  const list = state.lifeAreas.list;
+  const id = useId();
+
+  return (
+    <section className="flex flex-col gap-4 rounded-3xl bg-foreground p-5 text-background sm:p-6">
+      <div className="flex flex-col gap-1">
+        <h2 className="font-display text-2xl">Onde moram os Big 3?</h2>
+        <p className="text-sm text-background/70">
+          Cada objetivo dos Big 3 aparece, com ★, dentro da área que você
+          escolher aqui.
+        </p>
+      </div>
+      <ul className="flex flex-col gap-3">
+        {objectives.map((objective, index) => (
+          <li
+            key={objective.area}
+            className="grid gap-2 rounded-2xl bg-background/[0.06] p-4 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-center"
+          >
+            <div className="flex items-baseline gap-3">
+              <span className="font-display text-3xl leading-none text-ember tabular-nums">
+                {index + 1}
+              </span>
+              <div className="flex flex-col">
+                <span className="text-xs text-background/60">
+                  {AREA_META[objective.area].label}
+                </span>
+                <label
+                  htmlFor={`${id}-${objective.area}`}
+                  className="font-display text-lg leading-snug"
+                >
+                  {objective.title}
+                </label>
+              </div>
+            </div>
+            <select
+              id={`${id}-${objective.area}`}
+              value={objective.areaId ?? ""}
+              disabled={list.length === 0}
+              onChange={(e) =>
+                setBig3Area(objective.area, e.target.value || null)
+              }
+              className="rounded-xl border border-background/20 bg-foreground px-3 py-2 text-sm text-background focus:border-ember focus:outline-none disabled:opacity-50"
+            >
+              <option value="">
+                {list.length ? "Escolha a área…" : "Crie uma área primeiro"}
+              </option>
+              {list.map((area) => (
+                <option key={area.id} value={area.id}>
+                  {area.name || "(sem nome)"}
+                </option>
+              ))}
+            </select>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

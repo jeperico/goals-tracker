@@ -79,7 +79,7 @@ function StepProgress({ state }: { state: OnboardingState }) {
           );
           const label = (
             <span
-              className={`whitespace-nowrap ${current ? "hidden font-medium text-foreground sm:inline" : "hidden text-muted lg:inline"}`}
+              className={`whitespace-nowrap ${current ? "hidden font-medium text-foreground sm:inline" : "hidden text-muted xl:inline"}`}
             >
               {step.label}
             </span>

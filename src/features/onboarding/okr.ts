@@ -13,6 +13,7 @@ export function newKeyResult(): KeyResult {
     unit: "",
     start: null,
     target: null,
+    steps: [],
     deadline: DEFAULT_DEADLINE,
     smart: { specific: false, achievable: false, relevant: false },
     confidence: null,
@@ -22,7 +23,7 @@ export function newKeyResult(): KeyResult {
 }
 
 export function newObjective(area: AreaId): Objective {
-  return { area, title: "", keyResults: [newKeyResult()] };
+  return { area, areaId: null, title: "", keyResults: [newKeyResult()] };
 }
 
 /** As 3 áreas de foco, na ordem das Prioridades. */
@@ -72,6 +73,8 @@ export function krIssues(kr: KeyResult): string[] {
       issues.push("preencher partida e alvo");
     } else if (kr.start === kr.target) {
       issues.push("a partida é igual ao alvo");
+    } else if (stepsIssue(kr)) {
+      issues.push(stepsIssue(kr) as string);
     }
   }
   if (!kr.deadline) issues.push("definir o prazo");
@@ -85,7 +88,30 @@ export function krIssues(kr: KeyResult): string[] {
   return issues;
 }
 
-export function objectiveIssues(objective: Objective | undefined): string[] {
+/**
+ * Degraus precisam ir da partida em direção ao alvo, em ordem estrita, e
+ * ficar entre os dois. Retorna o motivo, ou null se estiverem ok.
+ */
+export function stepsIssue(kr: KeyResult): string | null {
+  if (kr.kind !== "numeric" || kr.steps.length === 0) return null;
+  if (kr.start === null || kr.target === null) return null;
+  const up = kr.target > kr.start;
+  const ladder = [kr.start, ...kr.steps, kr.target];
+  const ordered = ladder.every(
+    (value, i) =>
+      i === 0 || (up ? value > ladder[i - 1] : value < ladder[i - 1]),
+  );
+  return ordered
+    ? null
+    : `os degraus precisam ${up ? "crescer" : "diminuir"} da partida até o alvo`;
+}
+
+/** Objetivo dos Big 3 ou de uma área: título + 1 a 3 KRs. */
+type ObjectiveLike = { title: string; keyResults: KeyResult[] };
+
+export function objectiveIssues(
+  objective: ObjectiveLike | undefined,
+): string[] {
   if (!objective) return ["escrever o objetivo", "criar um KR"];
   const issues: string[] = [];
   if (!objective.title.trim()) issues.push("escrever o objetivo");
@@ -116,6 +142,10 @@ export function describeMetric(kr: KeyResult): string | null {
   }
   const verb = kr.target > kr.start ? "aumentar" : "reduzir";
   const unit = kr.unit.trim() ? ` ${kr.unit.trim()}` : "";
+  if (kr.steps.length) {
+    const ladder = [kr.start, ...kr.steps, kr.target].map(formatNumber);
+    return `${verb} em degraus: ${ladder.join(" → ")}${unit}`;
+  }
   return `${verb} de ${formatNumber(kr.start)} para ${formatNumber(kr.target)}${unit}`;
 }
 

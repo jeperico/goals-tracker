@@ -1,3 +1,4 @@
+import { areasMissing, objectivesMissing } from "./areas";
 import {
   AREAS,
   type AreaId,
@@ -44,6 +45,10 @@ export function isStepComplete(state: OnboardingState, step: StepId): boolean {
       return big3Missing(state).length === 0;
     case "realidade":
       return realityMissing(state).length === 0;
+    case "areas":
+      return areasMissing(state).length === 0;
+    case "objetivos":
+      return objectivesMissing(state).length === 0;
   }
 }
 

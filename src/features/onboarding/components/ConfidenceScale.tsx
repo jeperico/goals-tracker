@@ -1,0 +1,67 @@
+"use client";
+
+import { CONFIDENCE_OK } from "../okr";
+
+export const CONFIDENCE_QUESTION =
+  "De 0 a 10, quão confiante eu estou de que consigo isso mesmo num mês ruim?";
+
+/** Régua 0–10 de confiança; 0–6 em tom de alerta, 7–10 em tom de ok. */
+export function ConfidenceScale({
+  name,
+  value,
+  onChange,
+  compact = false,
+}: {
+  name: string;
+  value: number | null;
+  onChange: (value: number) => void;
+  compact?: boolean;
+}) {
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className={`mb-2 ${compact ? "text-xs text-muted" : "text-sm"}`}>
+        {CONFIDENCE_QUESTION}
+      </legend>
+      <div className="grid grid-cols-11 gap-1">
+        {Array.from({ length: 11 }, (_, n) => {
+          const selected = value === n;
+          const okZone = n >= CONFIDENCE_OK;
+          return (
+            <label
+              // biome-ignore lint/suspicious/noArrayIndexKey: a régua é fixa (0–10)
+              key={n}
+              className={`grid cursor-pointer place-items-center rounded-xl font-medium tabular-nums transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--ember)] ${
+                compact ? "h-9 text-xs" : "h-11 text-sm"
+              } ${
+                selected
+                  ? okZone
+                    ? "bg-calm text-white"
+                    : "bg-warn text-white"
+                  : `border ${okZone ? "border-calm/30" : "border-line"} hover:bg-ember-soft/60`
+              }`}
+            >
+              <input
+                type="radio"
+                name={name}
+                value={n}
+                checked={selected}
+                onChange={() => onChange(n)}
+                className="sr-only"
+              />
+              {n}
+            </label>
+          );
+        })}
+      </div>
+      {!compact && (
+        <div className="grid grid-cols-11 text-[0.7rem] text-muted">
+          <span className="col-span-4">impossível</span>
+          <span className="col-span-3 text-center">
+            até {CONFIDENCE_OK - 1}: ajustar
+          </span>
+          <span className="col-span-4 text-right">certeza</span>
+        </div>
+      )}
+    </fieldset>
+  );
+}

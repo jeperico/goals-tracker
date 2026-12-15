@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { PLAN_YEAR } from "../catalog";
 import {
   DEFAULT_DEADLINE,
@@ -8,10 +8,92 @@ import {
   krIssues,
   looksLikeTask,
   smartState,
+  stepsIssue,
   YEAR_START,
 } from "../okr";
-import type { KeyResult, KrKind } from "../schema";
+import { type KeyResult, type KrKind, MAX_STEPS } from "../schema";
 import { NumberField } from "./NumberField";
+
+/**
+ * Degraus intermediários da escada de alvos (ex.: 4 → 6 → 8 → 10 antes do
+ * alvo 12). O alvo continua sendo o último degrau.
+ */
+function StepsEditor({
+  steps,
+  onChange,
+}: {
+  steps: number[];
+  onChange: (steps: number[]) => void;
+}) {
+  const id = useId();
+  // Rascunho com vazios, para dar para adicionar um degrau antes de digitar.
+  const [draft, setDraft] = useState<(number | null)[]>(steps);
+  const [seen, setSeen] = useState(steps);
+  if (steps !== seen) {
+    setSeen(steps);
+    const committed = draft.filter((v): v is number => v !== null);
+    if (committed.join() !== steps.join()) setDraft(steps);
+  }
+
+  function update(next: (number | null)[]) {
+    setDraft(next);
+    onChange(next.filter((v): v is number => v !== null));
+  }
+
+  if (draft.length === 0) {
+    return (
+      <button
+        type="button"
+        onClick={() => setDraft([null])}
+        className="self-start text-xs text-muted underline decoration-line-strong underline-offset-4 hover:text-foreground hover:decoration-ember"
+      >
+        + Adicionar degraus (escada de alvos)
+      </button>
+    );
+  }
+
+  return (
+    <fieldset className="flex flex-col gap-2 rounded-xl border border-dashed border-line-strong p-3">
+      <legend className="px-1 text-xs text-muted">
+        Degraus antes do alvo (até {MAX_STEPS})
+      </legend>
+      <div className="flex flex-wrap items-center gap-2">
+        {draft.map((value, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a posição é a identidade do degrau
+          <div key={i} className="flex items-center gap-1">
+            <NumberField
+              aria-label={`Degrau ${i + 1}`}
+              id={`${id}-step-${i}`}
+              value={value}
+              onValueChange={(v) =>
+                update(draft.map((old, j) => (j === i ? v : old)))
+              }
+              placeholder={`${i + 1}º`}
+              className="w-20 rounded-xl border border-line bg-background px-3 py-1.5 text-sm tabular-nums placeholder:text-muted/60 focus:border-ember focus:outline-none"
+            />
+            <button
+              type="button"
+              aria-label={`Remover degrau ${i + 1}`}
+              onClick={() => update(draft.filter((_, j) => j !== i))}
+              className="rounded-full px-1.5 text-muted hover:text-foreground"
+            >
+              ×
+            </button>
+          </div>
+        ))}
+        {draft.length < MAX_STEPS && (
+          <button
+            type="button"
+            onClick={() => setDraft([...draft, null])}
+            className="rounded-full border border-dashed border-line-strong px-3 py-1.5 text-xs text-muted hover:border-ember hover:text-foreground"
+          >
+            + degrau
+          </button>
+        )}
+      </div>
+    </fieldset>
+  );
+}
 
 const KINDS: { id: KrKind; label: string; hint: string }[] = [
   { id: "numeric", label: "Numérico", hint: "De um número a outro" },
@@ -92,18 +174,22 @@ export function KrEditor({
   onPatch,
   onRemove,
   showStatus = true,
+  footer,
 }: {
   kr: KeyResult;
   index: number;
   onPatch: (patch: Partial<KeyResult>) => void;
   onRemove?: () => void;
   showStatus?: boolean;
+  /** Conteúdo extra no fim do cartão (ex.: régua de confiança nas áreas). */
+  footer?: ReactNode;
 }) {
   const id = useId();
   const issues = krIssues(kr);
   const metric = describeMetric(kr);
   const smart = smartState(kr);
   const task = looksLikeTask(kr.title);
+  const stepError = stepsIssue(kr);
 
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-line bg-background/60 p-4 sm:p-5">
@@ -220,11 +306,18 @@ export function KrEditor({
             </div>
           </div>
         )}
+        {kr.kind === "numeric" && (
+          <StepsEditor
+            steps={kr.steps}
+            onChange={(steps) => onPatch({ steps })}
+          />
+        )}
         {metric && (
           <p className="text-sm text-ember-strong first-letter:uppercase">
             {metric}
           </p>
         )}
+        {stepError && <p className="text-xs text-warn">{stepError}.</p>}
       </div>
 
       {/* Prazo */}
@@ -288,6 +381,8 @@ export function KrEditor({
       {showStatus && issues.length > 0 && (
         <p className="text-xs text-muted">Falta: {issues.join(", ")}.</p>
       )}
+
+      {footer}
     </div>
   );
 }

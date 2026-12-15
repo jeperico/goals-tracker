@@ -15,11 +15,9 @@ import {
 import { editKeyResult, rate, setLowConfidenceNote } from "../okrActions";
 import type { KeyResult } from "../schema";
 import { useOnboardingState } from "../store";
+import { ConfidenceScale } from "./ConfidenceScale";
 import { KrEditor } from "./KrEditor";
 import { StepPage } from "./StepPage";
-
-const QUESTION =
-  "De 0 a 10, quão confiante eu estou de que consigo isso mesmo num mês ruim?";
 
 const STATUS_META: Record<RealityStatus, { label: string; className: string }> =
   {
@@ -57,8 +55,7 @@ export function RealidadeStep() {
         </p>
       }
       missing={realityMissing(state)}
-      nextLabel="Concluir"
-      nextHref="/onboarding/resumo"
+      nextHref="/onboarding/areas"
     >
       <div className="flex flex-col gap-10">
         {focus.map((area, index) => (
@@ -148,58 +145,6 @@ function RealityCard({
 
       {needsAction && <LowConfidencePanel key={kr.id} area={area} kr={kr} />}
     </article>
-  );
-}
-
-function ConfidenceScale({
-  name,
-  value,
-  onChange,
-}: {
-  name: string;
-  value: number | null;
-  onChange: (value: number) => void;
-}) {
-  return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm">{QUESTION}</legend>
-      <div className="grid grid-cols-11 gap-1">
-        {Array.from({ length: 11 }, (_, n) => {
-          const selected = value === n;
-          const okZone = n >= CONFIDENCE_OK;
-          return (
-            <label
-              // biome-ignore lint/suspicious/noArrayIndexKey: a régua é fixa (0–10)
-              key={n}
-              className={`grid h-11 cursor-pointer place-items-center rounded-xl text-sm font-medium tabular-nums transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--ember)] ${
-                selected
-                  ? okZone
-                    ? "bg-calm text-white"
-                    : "bg-warn text-white"
-                  : `border ${okZone ? "border-calm/30" : "border-line"} hover:bg-ember-soft/60`
-              }`}
-            >
-              <input
-                type="radio"
-                name={name}
-                value={n}
-                checked={selected}
-                onChange={() => onChange(n)}
-                className="sr-only"
-              />
-              {n}
-            </label>
-          );
-        })}
-      </div>
-      <div className="grid grid-cols-11 text-[0.7rem] text-muted">
-        <span className="col-span-4">impossível</span>
-        <span className="col-span-3 text-center">
-          até {CONFIDENCE_OK - 1}: ajustar
-        </span>
-        <span className="col-span-4 text-right">certeza</span>
-      </div>
-    </fieldset>
   );
 }
 

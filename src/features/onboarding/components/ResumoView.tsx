@@ -4,6 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import {
+  areaObjectivesOf,
+  averageConfidence,
+  big3InArea,
+  groupAreas,
+} from "../areas";
+import {
   AREA_META,
   BURNER_META,
   BURNERS,
@@ -55,6 +61,8 @@ export function ResumoView() {
       </section>
 
       <Big3Summary />
+
+      <AreasSummary />
 
       {/* Zonas */}
       <section className="grid gap-4 md:grid-cols-3">
@@ -260,6 +268,113 @@ function KrLine({ kr }: { kr: KeyResult }) {
         {kr.confidence ?? "–"}/10
       </span>
     </li>
+  );
+}
+
+function AreasSummary() {
+  const state = useOnboardingState();
+  const groups = groupAreas(state.lifeAreas.list);
+  if (!state.lifeAreas.list.length) return null;
+
+  return (
+    <section aria-labelledby="areas-title" className="flex flex-col gap-4">
+      <div className="flex items-baseline justify-between">
+        <h2 id="areas-title" className="font-display text-3xl">
+          Áreas
+        </h2>
+        <Link
+          href={STEPS[6].href}
+          className="text-sm text-muted hover:text-foreground"
+        >
+          Editar
+        </Link>
+      </div>
+      {groups.map(({ group, areas }) => (
+        <div key={group || "__none"} className="flex flex-col gap-3">
+          {groups.length > 1 && (
+            <h3 className="text-xs font-medium tracking-[0.16em] text-muted uppercase">
+              {group || "Sem grupo"}
+            </h3>
+          )}
+          <div className="grid gap-3 md:grid-cols-2">
+            {areas.map((area) => {
+              const objectives = areaObjectivesOf(state, area.id);
+              const big3 = big3InArea(state, area.id);
+              const krs = [
+                ...big3.flatMap((o) => o.keyResults),
+                ...objectives.flatMap((o) => o.keyResults),
+              ];
+              const avg = averageConfidence(krs);
+              return (
+                <article
+                  key={area.id}
+                  className={`flex flex-col gap-3 rounded-3xl border border-line p-5 ${
+                    area.emptyByChoice
+                      ? "bg-transparent opacity-60"
+                      : "bg-surface"
+                  }`}
+                >
+                  <header className="flex items-start justify-between gap-3">
+                    <div className="flex flex-col">
+                      <span className="font-display text-xl">{area.name}</span>
+                      {area.description && (
+                        <span className="text-xs text-muted">
+                          {area.description}
+                        </span>
+                      )}
+                    </div>
+                    <span className="shrink-0 text-right text-xs text-muted tabular-nums">
+                      {area.emptyByChoice ? (
+                        `fora de ${PLAN_YEAR}`
+                      ) : (
+                        <>
+                          {krs.length} KR
+                          {avg !== null && (
+                            <>
+                              <br />
+                              confiança{" "}
+                              {avg.toLocaleString("pt-BR", {
+                                maximumFractionDigits: 1,
+                              })}
+                            </>
+                          )}
+                        </>
+                      )}
+                    </span>
+                  </header>
+                  {!area.emptyByChoice && (
+                    <ul className="flex flex-col gap-1.5 text-sm">
+                      {big3.map((o) => (
+                        <li key={o.area} className="flex gap-2">
+                          <span aria-hidden className="text-ember">
+                            ★
+                          </span>
+                          <span className="sr-only">Big 3:</span>
+                          <span className="font-medium">{o.title}</span>
+                        </li>
+                      ))}
+                      {objectives.map((o) => (
+                        <li key={o.id} className="flex gap-2">
+                          <span aria-hidden className="text-muted">
+                            ·
+                          </span>
+                          <span>
+                            {o.title}{" "}
+                            <span className="text-xs text-muted">
+                              ({o.keyResults.length} KR)
+                            </span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </section>
   );
 }
 
