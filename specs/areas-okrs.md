@@ -33,7 +33,7 @@ Cadastrar as áreas da vida como tags e, em cada área, objetivos com 1 a 3 KRs,
 - Texto de apoio: áreas são as frentes da sua vida, pensadas como identidade ("Evolução como…"). São independentes das áreas da Roda da Vida.
 - Cada área tem: **nome** (obrigatório e único), **descrição** (opcional, ex.: "Evolução como atleta amador") e **grupo** (opcional, texto livre com sugestões dos grupos já usados, ex.: Projetos, Interpessoais, Mentais, Profissionais).
 - Ações: adicionar, editar no lugar, reordenar (subir e descer) e excluir. Excluir uma área com objetivos pede confirmação dizendo quantos objetivos e KRs vão junto. Se ela era a área de um Big 3, esse Big 3 fica sem área.
-- **Colar lista**: um campo onde cada linha vira uma área, no formato `Nome` ou `Nome — descrição`. Nomes repetidos são ignorados, com aviso.
+- **Uma por vez** é o modo padrão ao abrir a etapa. **Colar lista** (na outra aba): um campo onde cada linha vira uma área, no formato `Nome` ou `Nome — descrição`. Nomes repetidos são ignorados, com aviso.
 - **Onde moram os Big 3**: para cada objetivo dos Big 3, um seletor com as áreas cadastradas.
 - Lista agrupada por grupo quando houver grupos; as áreas sem grupo ficam por último.
 - Completa quando: existe pelo menos 1 área e os 3 Big 3 têm área.

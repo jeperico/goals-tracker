@@ -87,9 +87,7 @@ function AddAreas() {
   const state = useOnboardingState();
   const list = state.lifeAreas.list;
   const id = useId();
-  const [mode, setMode] = useState<"one" | "paste">(
-    list.length ? "one" : "paste",
-  );
+  const [mode, setMode] = useState<"one" | "paste">("one");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [paste, setPaste] = useState("");
