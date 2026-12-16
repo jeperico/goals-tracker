@@ -94,6 +94,7 @@ Migração v2 → v3: `steps: []` em todo KR, `areaId: null` nos Big 3, `lifeAre
 ## Critérios de aceite
 - [x] Dado o Teste de realidade concluído, quando clico em Concluir, então vou para `/onboarding/areas`.
 - [x] Dado dados salvos em v2, quando abro o app, então nada se perde e o app me leva às Áreas.
+- [x] Dado que abro a etapa Áreas, então o modo "Uma por vez" vem selecionado, mesmo sem nenhuma área; "Colar lista" fica na outra aba.
 - [x] Dado que colo 4 linhas (uma repetida, uma com " — descrição"), então são criadas 3 áreas, a descrição é preenchida e aparece um aviso sobre a repetida.
 - [x] Dado duas áreas, quando tento renomear uma com o nome da outra, então aparece um erro e o nome não muda.
 - [x] Dado áreas com grupos, então a lista aparece agrupada e as sem grupo ficam por último.
