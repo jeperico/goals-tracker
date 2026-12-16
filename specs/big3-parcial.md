@@ -1,6 +1,6 @@
 # Big 3 parcial: avançar com o OKR nº 1
 
-Status: em andamento
+Status: concluída
 
 ## Problema
 Na etapa 4 só dá para avançar com os três OKRs completos (objetivo e todos os KRs). Quem ainda não sabe o OKR das áreas nº 2 e nº 3, ou quer pensar melhor num KR, fica travado na etapa e não chega ao resto do planejamento.
@@ -36,13 +36,13 @@ Avançar da etapa 4 com o objetivo nº 1 e pelo menos um KR completo, e completa
 Nenhum campo novo. A regra usa o que já existe: título do objetivo e `krIssues` de cada KR.
 
 ## Critérios de aceite
-- [ ] Com só o objetivo nº 1 e um KR completo, o botão "Avançar" da etapa 4 fica habilitado e leva ao Teste de realidade.
-- [ ] Sem objetivo nº 1, ou sem nenhum KR completo no nº 1, o botão fica desabilitado e o "Falta" diz o que fazer.
-- [ ] No Teste de realidade, só aparecem para nota os KRs completos; o aviso mostra quantos ficaram para depois.
+- [x] Com só o objetivo nº 1 e um KR completo, o botão "Avançar" da etapa 4 fica habilitado e leva ao Teste de realidade.
+- [x] Sem objetivo nº 1, ou sem nenhum KR completo no nº 1, o botão fica desabilitado e o "Falta" diz o que fazer.
+- [x] No Teste de realidade, só aparecem para nota os KRs completos; o aviso mostra quantos ficaram para depois.
 - [x] Completar depois um KR do nº 2 faz a etapa 5 voltar a pedir nota só para ele.
 - [x] Na etapa 6, um OKR sem objetivo não exige área.
-- [ ] No Resumo, OKRs e KRs incompletos aparecem como "A completar" / rascunho, com link para o Big 3.
-- [ ] Um plano já completo continua completo, sem mudança.
+- [x] No Resumo, OKRs e KRs incompletos aparecem como "A completar" / rascunho, com link para o Big 3.
+- [x] Um plano já completo continua completo, sem mudança.
 - [x] `npm run lint` e `npm run build` passam.
 
 ## Decisões técnicas
@@ -53,11 +53,11 @@ Nenhum campo novo. A regra usa o que já existe: título do objetivo e `krIssues
 - [x] 2. Teste de realidade só com KRs completos e aviso dos que ficaram para depois.
 - [x] 3. Áreas: só OKRs com objetivo precisam de área.
 - [x] 4. Resumo e totais: "A completar" e rascunhos.
-- [ ] 5. Verificação no navegador com plano parcial e com plano completo; lint e build.
+- [x] 5. Verificação no navegador com plano parcial e com plano completo; lint e build.
 
 ## Verificação (15/12/2026)
 - Regras checadas com um script sobre planos de exemplo (fora da conta): avanço com o nº 1 e um KR, nota só para KRs completos, KR completado depois volta a pedir nota, área só para OKRs com objetivo, totais só com o que está completo.
-- Falta ver as telas no navegador com um plano parcial (a conta está vazia de propósito).
+- Telas conferidas por você em produção.
 
 ## Perguntas abertas
 - (resolvida) "Objetivo principal" é o OKR nº 1, da área em 1º nas Prioridades.

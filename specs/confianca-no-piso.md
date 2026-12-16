@@ -1,6 +1,6 @@
 # Confiança no Piso: cada nível é um cenário do ano
 
-Status: em andamento
+Status: concluída
 
 ## Problema
 Hoje a nota de confiança mede o **Target** num mês ruim. Para tirar 7, o Target acaba descendo ao patamar de um ano difícil, e o Piso, abaixo dele, vira um cenário pior que o pior caso: a meta fica conservadora duas vezes e o Stretch vira o ano normal. A pergunta também não diz qual nível está sendo avaliado.
@@ -59,11 +59,11 @@ Cada nível descreve um cenário do ano (difícil, normal, bom, excepcional), e 
 Nenhum campo novo. Notas já dadas ficam como estão (hoje não há nenhuma no banco).
 
 ## Critérios de aceite
-- [ ] O editor de KR mostra os quatro textos novos dos níveis e a marca "vale a nota" no Piso.
-- [ ] No Teste de realidade, a pergunta de um KR numérico cita o Piso com valor e unidade; a de um marco fala em concluir o marco.
-- [ ] Com nota até 6, o painel pede para reduzir o Piso; mudar só o Target não ativa "Salvar ajuste".
+- [x] O editor de KR mostra os quatro textos novos dos níveis e a marca "vale a nota" no Piso.
+- [x] No Teste de realidade, a pergunta de um KR numérico cita o Piso com valor e unidade; a de um marco fala em concluir o marco.
+- [x] Com nota até 6, o painel pede para reduzir o Piso; mudar só o Target não ativa "Salvar ajuste".
 - [x] Dado um KR com nota, quando mudo o Piso, então a nota zera; quando mudo o Target, então a nota continua.
-- [ ] Nos objetivos por área, a pergunta e a dica de nota baixa falam do Piso.
+- [x] Nos objetivos por área, a pergunta e a dica de nota baixa falam do Piso.
 - [x] A spec `niveis-kr.md` aponta para esta na seção de confiança.
 - [x] `npm run lint` e `npm run build` passam.
 
@@ -79,7 +79,7 @@ Nenhum campo novo. Notas já dadas ficam como estão (hoje não há nenhuma no b
 
 ## Verificação (15/12/2026)
 - Regras checadas com script sobre KRs de exemplo: pergunta com o Piso e o valor, pergunta de marco, mudar o Piso zera a nota, mudar Target ou Stretch não zera, "Salvar ajuste" só ativa ao mudar o Piso (ou partida, prazo, texto).
-- Falta ver as telas em produção (editor, Teste de realidade, objetivos por área).
+- Telas conferidas por você em produção.
 
 ## Perguntas abertas
 - Nenhuma.
